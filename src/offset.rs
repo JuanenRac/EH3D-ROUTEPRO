@@ -605,7 +605,7 @@ mod tests {
         .is_ok());
         // the same outline drawn twice, also with another cutter
         let twice = [outline.clone(), Polyline { pen: 2, ..outline }];
-        assert!(offset_paths(&twice, |pen| f64::from(pen)).is_ok());
+        assert!(offset_paths(&twice, f64::from).is_ok());
     }
 
     /// A fixed sequence of numbers, the same on every run.
