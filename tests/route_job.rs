@@ -364,3 +364,18 @@ fn the_cut_is_offset_by_the_radius_of_the_cutter() {
     assert_eq!(moved[0].points.iter().map(|p| p.0).min(), Some(-out));
     assert_eq!(moved[0].points.iter().map(|p| p.1).max(), Some(side + out));
 }
+
+#[test]
+fn a_plot_that_closes_a_path_twice_is_offset_like_one_that_closes_it_once() {
+    use eh3d_routepro::offset::offset_paths;
+    // a square of 40 mm drawn from (10, 10), one corner and the closing point written twice
+    let plot = eh3d_routepro::hpgl::parse(
+        "IN;SP1;PU400,400;PD2000,400,2000,400,2000,2000,400,2000,400,400,400,400;PU;",
+    );
+    let moved = offset_paths(&plot.paths, |_| 2.0).unwrap();
+    // the centre of the cutter goes 1 mm (40 units) outside it, and nowhere near the zero
+    let xs = moved[0].points.iter().map(|p| p.0);
+    let ys = moved[0].points.iter().map(|p| p.1);
+    assert_eq!((xs.clone().min(), xs.max()), (Some(360), Some(2040)));
+    assert_eq!((ys.clone().min(), ys.max()), (Some(360), Some(2040)));
+}
