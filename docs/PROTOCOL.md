@@ -15,5 +15,5 @@ The depth, number of passes, feed rates in XY and Z and spindle speed of each to
 ## Open points
 
 - A whole routing job on a real machine, and the steps per millimetre of Z, so lengths and depths of a real cut are not confirmed yet.
-- Tool compensation (the width of the cutter) is not applied: the path is followed as drawn.
+- The protocol applies no tool compensation: it follows the path it is given. The program offsets closed paths beforehand only when the machine file gives `cutter_mm`.
 - The limit switches are watched by the control unit, and `Esc` stops the job and switches the stepper drivers off; this software has no emergency stop of its own.

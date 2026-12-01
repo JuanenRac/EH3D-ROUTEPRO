@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A path that closes on a point written twice no longer sends the cutter to the zero of the machine (safety):** with `cutter_mm` or `cutter_mm_tN` in the machine file (off by default), such a closed outline, as in 0.2.4, got two corners at X 0 Y 0 in the way of the cutter. A point written twice in a row now counts once, and no corner can come out of a calculation that cannot be made: the job is refused. If you set a cutter diameter with 0.2.4, remove it until you have a build with this correction.
+- **More drawings are refused instead of being cut wrong (safety):** a path that crosses itself, a way of the cutter that would enter another closed path that is cut (boards closer than the cutter, an island too close to the side of its window), a diameter that is not a usable number and a way that does not fit in the numbers of the plot. A cut-out that touches the outline is now cut inwards on every side (on two sides it was taken for an outline and cut outwards). The message says that the cutter cannot follow a path as drawn, in the eight languages.
+- **The way of the cutter is checked side by side, not at samples,** and may not be farther from the line drawn than the radius. 9 new tests, one of them on 1200 drawings made from a fixed seed. Host-tested only; no part has been cut and measured.
+
 ## [0.2.4] - Pause holds the machine, the cutter radius is offset and each run is recorded (not tried on a machine)
 
 - **The cut can be offset by the radius of the cutter:** with `cutter_mm` (or `cutter_mm_tN`) in the machine file, closed outlines are cut outside the line drawn and cut-outs inside it, so the part keeps its size; corners that stick out are rounded, open paths stay as drawn and a cutter that does not fit anywhere refuses the whole job, naming the tool. Off by default. 5 new tests; no part has been cut and measured.
