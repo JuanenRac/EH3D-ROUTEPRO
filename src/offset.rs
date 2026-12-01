@@ -257,6 +257,36 @@ mod tests {
         near(bounds(&moved[0]), (-1.5, -1.5, 21.5, 21.5));
     }
 
+    /// How the code behaves today with degenerate drawings: each assertion states the fault, so a passing run confirms it.
+    #[test]
+    fn today_degenerate_drawings_give_wrong_paths() {
+        // the closing point written twice: vertices go to the zero of the machine
+        for corners in [
+            [(10.0, 10.0), (50.0, 10.0), (50.0, 50.0), (10.0, 50.0)],
+            [(10.0, 10.0), (10.0, 50.0), (50.0, 50.0), (50.0, 10.0)],
+        ] {
+            let mut twice = path(1, &corners);
+            twice.points.push(twice.points[0]);
+            let moved = offset_paths(&[twice], |_| 2.0).unwrap();
+            assert!(moved[0].points.contains(&(0, 0)), "{:?}", moved[0].points);
+        }
+        // a window that touches the right side of the board is taken for an outline and cut outwards
+        let paths = [square(1, 10.0, 10.0, 40.0), square(1, 40.0, 20.0, 10.0)];
+        let moved = offset_paths(&paths, |_| 2.0).unwrap();
+        near(bounds(&moved[1]), (39.0, 19.0, 51.0, 31.0));
+        // two boards 1 mm apart and a 2 mm cutter: each path cuts into the other board
+        let paths = [square(1, 10.0, 10.0, 20.0), square(1, 31.0, 10.0, 20.0)];
+        assert!(offset_paths(&paths, |_| 2.0).is_ok());
+        // a path that crosses itself with two equal lobes is cut as drawn
+        let bow = path(1, &[(10.0, 10.0), (30.0, 30.0), (30.0, 10.0), (10.0, 30.0)]);
+        let same = offset_paths(std::slice::from_ref(&bow), |_| 2.0).unwrap();
+        assert_eq!(same[0], bow);
+        // a diameter that is not a number is taken as no cutter
+        let board = square(1, 10.0, 10.0, 20.0);
+        let same = offset_paths(std::slice::from_ref(&board), |_| f64::NAN).unwrap();
+        assert_eq!(same[0], board);
+    }
+
     #[test]
     fn a_cutter_that_does_not_fit_refuses_the_job() {
         // a window of 2 mm and a cutter of 3 mm

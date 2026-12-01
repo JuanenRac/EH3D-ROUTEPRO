@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A test of how degenerate drawings are offset** with a cutter diameter (`cutter_mm`). 1 new test.
+
 ## [0.2.4] - Pause holds the machine, the cutter radius is offset and each run is recorded (not tried on a machine)
 
 - **The cut can be offset by the radius of the cutter:** with `cutter_mm` (or `cutter_mm_tN`) in the machine file, closed outlines are cut outside the line drawn and cut-outs inside it, so the part keeps its size; corners that stick out are rounded, open paths stay as drawn and a cutter that does not fit anywhere refuses the whole job, naming the tool. Off by default. 5 new tests; no part has been cut and measured.
