@@ -158,3 +158,26 @@ fn the_pens_switched_off_are_left_out_of_the_job() {
     assert_eq!(some.len(), 1);
     assert_eq!(some[0].pen, 2);
 }
+
+#[test]
+fn a_point_at_the_end_of_the_numbers_stays_there_when_the_panel_moves_it_and_is_left_out_of_the_area(
+) {
+    let far = vec![
+        path(1, &[(0, 0), (i32::MAX - 100, 0)]),
+        path(1, &[(i32::MIN, 0), (0, 0)]),
+    ];
+    let o = JobOptions {
+        clip_mm: Some((100.0, 100.0)),
+        panel: Some(Panel {
+            columns: 2,
+            rows: 1,
+            pitch_mm: (10.0, 0.0),
+            tabs: None,
+        }),
+        ..Default::default()
+    };
+    // the copy moved by the panel would pass the end of the numbers: it stays at the end instead of wrapping round to the other side, and falls outside the area
+    let (out, skipped) = select_paths(&far, &o, (0.0, 0.0));
+    assert!(out.is_empty(), "{out:?}");
+    assert_eq!(skipped, 4);
+}

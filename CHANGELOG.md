@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A point at the end of the numbers no longer wraps round to the other side (safety):** a drawing with a point very far from the zero, moved by a copy of a panel or by the offset of the machine file, went past the end of the whole numbers and came back on the other side, where it could fall inside the working area. It now stays at the end and is left out as outside the area. 1 new test; seen on the simulator only, not on a machine.
+
 ## [0.2.5] - A repeated point no longer sends the cutter to the origin and impossible paths are refused (not tried on a machine)
 
 - **A path that closes on a point written twice no longer sends the cutter to the zero of the machine (safety):** with `cutter_mm` or `cutter_mm_tN` in the machine file (off by default), such a closed outline, as in 0.2.4, got two corners at X 0 Y 0 in the way of the cutter. A point written twice in a row now counts once, and no corner can come out of a calculation that cannot be made: the job is refused. If you set a cutter diameter with 0.2.4, remove it until you have a build with this correction.
