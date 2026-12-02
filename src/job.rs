@@ -71,8 +71,8 @@ pub fn check_levelling(
     );
     let mm = |p: (i32, i32)| {
         (
-            (p.0 + shift.0) as f64 * UNIT_MM,
-            (p.1 + shift.1) as f64 * UNIT_MM,
+            p.0.saturating_add(shift.0) as f64 * UNIT_MM,
+            p.1.saturating_add(shift.1) as f64 * UNIT_MM,
         )
     };
     let at = |(x, y): (f64, f64)| {
@@ -272,7 +272,7 @@ pub fn plan_route_job_atc_marked(
             points: path
                 .points
                 .iter()
-                .map(|&(x, y)| (x + shift.0, y + shift.1))
+                .map(|&(x, y)| (x.saturating_add(shift.0), y.saturating_add(shift.1)))
                 .collect(),
         };
         if at_bar {
@@ -359,7 +359,11 @@ pub fn select_paths(
             for (index, p) in kept.iter().enumerate().filter(|(_, p)| p.pen == pen) {
                 let moved = Polyline {
                     pen: p.pen,
-                    points: p.points.iter().map(|&(x, y)| (x + ux, y + uy)).collect(),
+                    points: p
+                        .points
+                        .iter()
+                        .map(|&(x, y)| (x.saturating_add(ux), y.saturating_add(uy)))
+                        .collect(),
                 };
                 let inside = eh3d_drillpro::job::inside_work_area(
                     opts.clip_mm,
