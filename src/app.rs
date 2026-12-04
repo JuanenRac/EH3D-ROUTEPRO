@@ -236,6 +236,14 @@ impl App {
             max,
         )
         .map_err(|p| {
+            if p.lift_mm.is_nan() {
+                return format!(
+                    "{} (X {:.1} Y {:.1} mm)",
+                    tr(self.lang, Text::ErrLevelUncovered),
+                    p.x_mm,
+                    p.y_mm
+                );
+            }
             format!(
                 "{} (X {:.1} Y {:.1} mm: {:.2} / {max:.2} mm)",
                 tr(self.lang, Text::ErrLevelLift),

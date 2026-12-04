@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A height map with no height under the work refuses the job (safety):** a map that did not cover where the work starts was dropped and the job was cut flat, and a path over points that were not measured was cut flat there, both without a word. Both are now refused before the job is planned, with the point, in the eight languages. 1 new test; seen on the simulator only, not on a machine.
+- **EH3D-COMMON 0.4.4** is the version the workflows build with.
 - **The CI checks the drilling program out at its current main:** the workflows pin the sibling drilling repository to the commit that carries the limit on planned steps and the refusal of points that are not numbers, so the tests here run against the same code as the drilling program.
 - **A point at the end of the numbers no longer wraps round to the other side (safety):** a drawing with a point very far from the zero, moved by a copy of a panel or by the offset of the machine file, went past the end of the whole numbers and came back on the other side, where it could fall inside the working area. It now stays at the end and is left out as outside the area. 1 new test; seen on the simulator only, not on a machine.
 

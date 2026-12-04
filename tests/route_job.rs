@@ -379,3 +379,30 @@ fn a_plot_that_closes_a_path_twice_is_offset_like_one_that_closes_it_once() {
     assert_eq!((xs.clone().min(), xs.max()), (Some(360), Some(2040)));
     assert_eq!((ys.clone().min(), ys.max()), (Some(360), Some(2040)));
 }
+
+#[test]
+fn a_height_map_with_no_height_under_the_work_refuses_the_job() {
+    use eh3d_levelling::{Grid, HeightMap};
+    use eh3d_routepro::job::check_levelling;
+    let unit = eh3d_routepro::hpgl::UNIT_MM;
+    let at = |mm: f64| (mm / unit).round() as i32;
+    let paths = vec![Polyline {
+        pen: 1,
+        points: vec![(at(10.0), at(10.0)), (at(90.0), at(90.0))],
+    }];
+    let mut m = machine();
+    m.offset_mm = (0.0, 0.0);
+    // nothing measured, not even where the work starts
+    let empty = HeightMap::new(Grid::new((0.0, 0.0, 100.0, 100.0), 2, 2));
+    let found = check_levelling(&paths, &m, Some(&empty), 2.0).unwrap_err();
+    assert_eq!((found.x_mm, found.y_mm), (0.0, 0.0));
+    assert!(found.lift_mm.is_nan());
+    // measured where the work starts, not further on
+    let mut part = HeightMap::new(Grid::new((0.0, 0.0, 100.0, 100.0), 3, 3));
+    for i in [0, 1, 3, 4] {
+        part.set(i, 0.0).unwrap();
+    }
+    let found = check_levelling(&paths, &m, Some(&part), 2.0).unwrap_err();
+    assert!(found.x_mm >= 50.0 && found.lift_mm.is_nan(), "{found:?}");
+    assert_eq!(check_levelling(&[], &m, Some(&empty), 2.0), Ok(()));
+}

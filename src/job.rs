@@ -47,23 +47,32 @@ pub struct LiftTooBig {
     pub x_mm: f64,
     /// The point, in mm of the machine (the offset included).
     pub y_mm: f64,
-    /// The correction the map asks there, in mm: positive where the table is higher than where the work starts.
+    /// The correction the map asks there, in mm: positive where the table is higher than where the work starts. Not a number where the map has no height.
     pub lift_mm: f64,
 }
 
 /// Refuses a height map that would lift or lower Z by more than `max_lift_mm` (`level_max_lift_mm` of the machine file) anywhere along the paths, and gives the first
 /// such point. It looks at the very points where the levelled plan moves Z: the start of each path and the end of each piece of it. A correction or a limit that is
-/// not a number is refused too. With no map, or a map that does not cover the start of the work, nothing is corrected and nothing is refused.
+/// not a number is refused too, and so is a map with no height where the work starts or at one of those points (the job would be cut flat there without a word).
+/// With no map nothing is corrected and nothing is refused.
 pub fn check_levelling(
     paths: &[Polyline],
     m: &JobMachine,
     table: Option<&eh3d_levelling::HeightMap>,
     max_lift_mm: f64,
 ) -> Result<(), LiftTooBig> {
-    let Some((table, reference)) =
-        table.and_then(|t| Some((t, t.height_at(m.offset_mm.0, m.offset_mm.1)?)))
-    else {
+    let Some(table) = table else {
         return Ok(());
+    };
+    if paths.iter().all(|p| p.points.is_empty()) {
+        return Ok(());
+    }
+    let Some(reference) = table.height_at(m.offset_mm.0, m.offset_mm.1) else {
+        return Err(LiftTooBig {
+            x_mm: m.offset_mm.0,
+            y_mm: m.offset_mm.1,
+            lift_mm: f64::NAN,
+        });
     };
     let shift = (
         (m.offset_mm.0 / UNIT_MM).round() as i32,
@@ -76,7 +85,7 @@ pub fn check_levelling(
         )
     };
     let at = |(x, y): (f64, f64)| {
-        let lift = table.height_at(x, y).map_or(0.0, |h| h - reference);
+        let lift = table.height_at(x, y).map_or(f64::NAN, |h| h - reference);
         if lift.is_finite() && max_lift_mm.is_finite() && lift.abs() <= max_lift_mm {
             Ok(())
         } else {
