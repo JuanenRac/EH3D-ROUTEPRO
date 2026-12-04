@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **EH3D-DRILLPRO at its current main** is the one the workflows build with, and the test counts of the documents are brought up to date.
 - **A height map with no height under the work refuses the job (safety):** a map that did not cover where the work starts was dropped and the job was cut flat, and a path over points that were not measured was cut flat there, both without a word. Both are now refused before the job is planned, with the point, in the eight languages. 1 new test; seen on the simulator only, not on a machine.
 - **EH3D-COMMON 0.4.4** is the version the workflows build with.
 - **The CI checks the drilling program out at its current main:** the workflows pin the sibling drilling repository to the commit that carries the limit on planned steps and the refusal of points that are not numbers, so the tests here run against the same code as the drilling program.
