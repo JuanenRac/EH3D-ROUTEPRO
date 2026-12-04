@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.2.6] - Unread or doubtful input no longer reaches the machine: layers, outlines, height maps and travel are checked
+
 - **EH3D-DRILLPRO at its current main** is the one the workflows build with, and the test counts of the documents are brought up to date.
 - **A height map with no height under the work refuses the job (safety):** a map that did not cover where the work starts was dropped and the job was cut flat, and a path over points that were not measured was cut flat there, both without a word. Both are now refused before the job is planned, with the point, in the eight languages. 1 new test; seen on the simulator only, not on a machine.
 - **EH3D-COMMON 0.4.4** is the version the workflows build with.
