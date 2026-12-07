@@ -95,6 +95,63 @@ fn every_real_plt_file_parses() {
     }
 }
 
+/// Every plot file (`.plt`, `.hpgl`, `.hpg`) of the private collection of samples named by `EH3D_CORPUS`. Without the variable the
+/// test says `SKIPPED`; with `EH3D_CORPUS_REQUIRED=1` a missing variable, a collection without plot files or a file that cannot be read
+/// fails. A failure names the sample by its number only, so the content of a private file is never quoted.
+#[test]
+fn every_plot_file_of_the_private_samples_parses() {
+    let required = std::env::var_os("EH3D_CORPUS_REQUIRED").is_some_and(|v| v == "1");
+    let Some(root) = std::env::var_os("EH3D_CORPUS").map(PathBuf::from) else {
+        assert!(
+            !required,
+            "EH3D_CORPUS_REQUIRED is set but EH3D_CORPUS is not"
+        );
+        println!("SKIPPED: every_plot_file_of_the_private_samples_parses needs EH3D_CORPUS");
+        return;
+    };
+    let mut files = vec![];
+    let mut stack = vec![root];
+    let mut unreadable = 0usize;
+    while let Some(dir) = stack.pop() {
+        let Ok(rd) = std::fs::read_dir(&dir) else {
+            unreadable += 1;
+            continue;
+        };
+        for p in rd.flatten().map(|e| e.path()) {
+            if p.is_dir() {
+                stack.push(p);
+            } else if p.extension().is_some_and(|x| {
+                ["plt", "hpgl", "hpg"]
+                    .iter()
+                    .any(|w| x.eq_ignore_ascii_case(w))
+            }) {
+                files.push(p);
+            }
+        }
+    }
+    files.sort();
+    let mut bad = vec![];
+    let mut read = 0usize;
+    for (n, f) in files.iter().enumerate() {
+        let Ok(bytes) = std::fs::read(f) else {
+            unreadable += 1;
+            continue;
+        };
+        read += 1;
+        let text: String = bytes.iter().map(|&c| c as char).collect();
+        if !hpgl::parse(&text).paths.iter().all(|x| x.points.len() >= 2) {
+            bad.push(format!("sample {n}: a path with fewer than two points"));
+        }
+    }
+    println!("CORPUS-COUNT every_plot_file_of_the_private_samples_parses read={read} unreadable={unreadable}");
+    assert_eq!(
+        unreadable, 0,
+        "{unreadable} samples or folders could not be read"
+    );
+    assert!(read > 0, "the collection has no plot file");
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
 #[test]
 fn tool_table_parses_fifteen_tools() {
     let t = tools::parse(&read("ROUTEPRO.RTD"));
