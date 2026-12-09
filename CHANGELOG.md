@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The validation of the repository refuses the address of a real machine of the workshop:** `tools/ci_validate.py` (the shared copy) fails when a tracked file holds it and asks for an address of the documentation range (192.0.2.0/24).
 - **The README says plainly when the machine is armed:** the program arms the machine as soon as it is connected; what proves the behaviour is the recorded sessions and the golden tests, and it has not been confirmed on a real machine yet.
 - **The plot files of the private collection of samples are tested:** with `EH3D_CORPUS` set, every `.plt`, `.hpgl` and `.hpg` under it is parsed and the test prints how many it read; it fails when none is found or one cannot be read, names a failing sample by its number only, and says `SKIPPED` without the variable. 1 new test.
 
