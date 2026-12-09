@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - src/bin/routepro.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! ROUTEPRO front end (window).
 //!
 //! Usage: `routepro [FILE.PLT] [--lang en|es|it|de|fr|pt|zh|ja] [--data DIR] [--connection FILE] [--modern] [--dump]`

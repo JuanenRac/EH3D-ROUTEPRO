@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - tests/input_limits.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! The files of the release packages and of the tests are far inside the limits of the files that are read.
 
 use eh3d_drillpro::input_guard::{check, InputKind, InputProblem};

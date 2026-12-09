@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - protocol/tests/route_property.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! Properties of the planning of a routing path on many paths made by a generator with a fixed seed: the same cases are tried every time.
 
 use eh3d_routepro_protocol::bits::{Z_NEG, Z_POS};

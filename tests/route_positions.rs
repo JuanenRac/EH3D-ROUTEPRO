@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - tests/route_positions.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! Where the head goes in a routing job on a machine with the tool changer: after every exchange the head is at the bar, and the next path has to be gone to from
 //! there. Checked on the planned steps, followed from the switches as the control unit would.
 

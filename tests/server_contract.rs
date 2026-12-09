@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - tests/server_contract.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! The routing job request as the server reads it: the fields it knows, the checks it makes and the version it speaks.
 
 use eh3d_drillpro::job::JobOptions;

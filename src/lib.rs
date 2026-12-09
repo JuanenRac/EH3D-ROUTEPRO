@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - src/lib.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! ROUTEPRO: HP-GL routing front end for the Bungard CCD machine.
 //! The serial protocol, text-mode screen and language support are shared with `eh3d-drillpro`.
 

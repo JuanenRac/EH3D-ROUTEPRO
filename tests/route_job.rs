@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - tests/route_job.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 use eh3d_drillpro::job::Geometry;
 use eh3d_drillpro::protocol::execute::{run_items, Hooks, Outcome};
 use eh3d_drillpro::protocol::job::{Item, JobMachine, Pause};

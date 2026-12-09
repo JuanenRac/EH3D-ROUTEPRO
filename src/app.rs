@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - src/app.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! ROUTEPRO application state and text-mode rendering.
 
 use std::path::{Path, PathBuf};

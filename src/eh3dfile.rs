@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - src/eh3dfile.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! The `.eh3d` project of the suite: the outline layers are read from the job of the project (the branch `manufacturing/`) and the routing plan made on paper from one of them is kept in
 //! the branch `routepro/` only, with a copy of the layer and a reference to the content of the job, so that a job that changes makes the plans **out of date**. The reading, the writing and
 //! the references are the ones every manufacturing program shares (`eh3d_project::manufacturing` of EH3D-COMMON), and a window keeps its layer as DRILLPRO does. A plan is a text: no file

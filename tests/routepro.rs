@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - tests/routepro.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 use eh3d_drillpro::app::Input;
 use eh3d_drillpro::i18n::{cell_width, Lang};
 use eh3d_drillpro::job::Geometry;

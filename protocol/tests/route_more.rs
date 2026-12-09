@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - protocol/tests/route_more.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! More cases of the planning of a routing path: the approach through the surface, a number of passes of zero, one point, a table that is not flat, and the length of a path.
 
 use eh3d_routepro_protocol::bits::{Z_NEG, Z_POS};

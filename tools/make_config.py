@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# =============================================================================
+# EH3D-ROUTEPRO - tools/make_config.py
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
 """Writes the basic configuration of the release into config/: ROUTEPRO.RCF (the machine) and ROUTEPRO.RTD (the tools).
 
 Every parameter is explained in plain words after its value. The files are plain text in the layout the program reads; run

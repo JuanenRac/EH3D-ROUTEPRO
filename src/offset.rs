@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - src/offset.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! The path of the centre of the cutter: a closed path moved by the radius of the cutter, so the edge of the tool, and not its middle, follows the line
 //! drawn. Off unless the machine file gives the diameter (`cutter_mm`).
 //!

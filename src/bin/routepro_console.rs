@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - src/bin/routepro_console.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! ROUTEPRO front end (console): the same screens in a terminal, with the keyboard and the mouse; no window system needed.
 //!
 //! Usage: `routepro-console [FILE.PLT] [--lang en|es|it|de|fr|pt|zh|ja] [--data DIR] [--connection FILE] [--modern] [--dump]`

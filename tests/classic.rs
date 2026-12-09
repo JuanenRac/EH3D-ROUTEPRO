@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - tests/classic.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! The classic front end of ROUTEPRO: its own tool table, the chord angle and the keyboard flow.
 
 use std::path::{Path, PathBuf};

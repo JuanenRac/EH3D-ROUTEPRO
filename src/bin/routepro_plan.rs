@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - src/bin/routepro_plan.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! ROUTEPRO plan: works out, on paper, what a job would do and prints it. No machine, no connection and no window are needed, and nothing is sent anywhere.
 //!
 //! Usage: `routepro-plan FILE.PLT [--data DIR] [--lang en|es|it|de|fr|pt|zh|ja]`

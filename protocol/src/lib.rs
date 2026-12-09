@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - protocol/src/lib.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! Routing (milling) layer of the Bungard CCD protocol.
 //!
 //! The byte link, motion primitives and the safety gate are the same as for drilling and are

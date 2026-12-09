@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - src/job.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! Routing job: converts HP-GL polylines into the byte stream sent to the machine.
 //! The planning itself lives in `eh3d-routepro-protocol`; this module adapts HP-GL data to it.
 

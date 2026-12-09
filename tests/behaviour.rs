@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - tests/behaviour.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! Tests of the behaviour of the routing job at the exact edge of each rule: the checks of the settings of a tool, the choice of the cautious tool, the order and the
 //! number of the dialogs, the marks of the paths, the paths that are chosen and left out, and the texts of the eight languages. Everything is deterministic.
 

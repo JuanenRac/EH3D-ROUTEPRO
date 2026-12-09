@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - protocol/src/route.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! Routing path planning in millimetres.
 
 use eh3d_drillpro_protocol::motion::{feed_xy, rapid_xy, z_move, Geometry};

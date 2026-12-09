@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - protocol/tests/route.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 use eh3d_routepro_protocol::motion::Geometry;
 use eh3d_routepro_protocol::route::*;
 use eh3d_routepro_protocol::safety::{Machine, MachineError, Verified};

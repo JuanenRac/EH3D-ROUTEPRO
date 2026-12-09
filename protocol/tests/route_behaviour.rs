@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-ROUTEPRO - protocol/tests/route_behaviour.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! The rules of the settings of a routing path at the exact edge of each limit, the length of a path, and the plans of the edge cases (no points, one point, a piece
 //! longer than the path, a table that is flat), all in millimetres and without a machine.
 
