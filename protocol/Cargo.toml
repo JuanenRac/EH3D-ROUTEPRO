@@ -11,3 +11,6 @@ serial = ["eh3d-drillpro-protocol/serial"]
 
 [dependencies]
 eh3d-drillpro-protocol = { path = "../../EH3D-DRILLPRO/protocol" }
+
+[lints]
+workspace = true
