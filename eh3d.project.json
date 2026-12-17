@@ -19,6 +19,7 @@
   "parent": null,
   "depends_on": [
     "EH3D-COMMON",
+    "EH3D-CORE-LIBS",
     "EH3D-DRILLPRO"
   ],
   "build": "cargo build --release --features gui; cargo test --workspace",

@@ -101,7 +101,7 @@ El original es el programa cerrado para MS-DOS de Bungard que fresa con las máq
 
 ## 🧩 Papel en EH3D
 
-EH3D-ROUTEPRO es el hermano de fresado de EH3D-DRILLPRO y depende de él por ruta: la carpeta `EH3D-DRILLPRO` debe estar junto a esta. Reutiliza el protocolo serie, la pantalla y el soporte de idiomas. Todavía no depende de ningún otro repositorio de EH3D. Los ficheros de la máquina (el de taladrado, el HP-GL, las tablas de herramientas y la configuración de la máquina) vienen del crate `eh3d-bungard-formats` de EH3D-COMMON, que también tiene que estar a su lado.
+EH3D-ROUTEPRO es el hermano de fresado de EH3D-DRILLPRO y depende de él por ruta: la carpeta `EH3D-DRILLPRO` debe estar junto a esta. Reutiliza el protocolo serie, la pantalla y el soporte de idiomas. Todavía no depende de ningún otro repositorio de EH3D. Los ficheros de la máquina (el de taladrado, el HP-GL, las tablas de herramientas y la configuración de la máquina) vienen del crate `eh3d-bungard-formats` de EH3D-COMMON, que también tiene que estar a su lado. Los ficheros de trazado los lee el crate `eh3d-parser-hpgl` de EH3D-CORE-LIBS, que también tiene que estar a su lado.
 
 ## 🏛️ Arquitectura
 
