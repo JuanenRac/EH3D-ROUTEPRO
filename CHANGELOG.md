@@ -6,6 +6,11 @@ All notable changes to this project are documented here.
 
 - **The lints are the same block in every Rust repository of the suite:** `[workspace.lints.rust]` refuses unsafe code and `[workspace.lints.clippy]` denies the default groups plus `dbg_macro`, `todo` and `unimplemented`; every package takes the block with `[lints] workspace = true`; the calls of the system that really need unsafe code carry an explicit allowance and the reason for it.
 
+## [0.2.7] - The plot files are read by the reader shared by the suite, and a plot with a number that is not finite is refused
+
+- **The plot files are read by the reader shared by the suite:** `src/hpgl.rs` reads them with the crate `eh3d-parser-hpgl` of EH3D-CORE-LIBS (a sibling folder, `v0.1.9` in the workflows) and keeps the checks of a file and the limits of its size of the formats of the Bungard machines. A test (`tests/hpgl_reader.rs`) reads the examples, the test plots and plots that use every command with both readers and plans the job from each: the paths, the pens, the commands left out and the planned job are the same, byte for byte, and the checks tell the same.
+- **A plot with a field that is not a finite number is refused:** `inf`, `-inf`, `nan` or `1e999` was read as the largest whole number and moved the cutter to the end of the table with no check telling it; the check of a file now tells it as a number that cannot be read (`EH3D-FORMATS-006`) and the program does not take the plot. A reading that stops at its limit of points is told as a file too large (`EH3D-FORMATS-011`) instead of cutting less than the plot draws. There is no limit of time, as before.
+
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
 
 - **Every code file carries the header of authorship with the mail of the author:** the name of the repository and the path of the file, the author with his mail and the licence; `tools/headers.py` writes it (`--write`) and `tools/ci_validate.py` fails on a code file without it.

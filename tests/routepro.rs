@@ -343,6 +343,9 @@ fn a_plot_with_a_number_that_cannot_be_read_is_not_taken() {
     for (name, text) in [
         ("letter.plt", "PU0,0;PD100,2O0,300,300;PU;\n"),
         ("odd.plt", "PU0,0;PD100,200,300;PU;\n"),
+        // a number only to a computer: the older reader made it the end of the table, this one leaves it out; either way the plot is refused
+        ("infinite.plt", "PU0,0;PD100,inf,300,300;PU;\n"),
+        ("huge.plt", "PU0,0;PD100,200,1e999,300;PU;\n"),
     ] {
         let file = dir.join(name);
         std::fs::write(&file, text).unwrap();

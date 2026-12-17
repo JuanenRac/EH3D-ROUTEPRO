@@ -914,6 +914,17 @@ name = "eh3d-levelling"
 version = "0.0.1"
 
 [[package]]
+name = "eh3d-parser-common"
+version = "0.1.9"
+
+[[package]]
+name = "eh3d-parser-hpgl"
+version = "0.1.9"
+dependencies = [
+ "eh3d-parser-common",
+]
+
+[[package]]
 name = "eh3d-project"
 version = "0.0.1"
 dependencies = [
@@ -934,12 +945,13 @@ dependencies = [
 
 [[package]]
 name = "eh3d-routepro"
-version = "0.2.6"
+version = "0.2.7"
 dependencies = [
  "eframe",
  "eh3d-bungard-formats",
  "eh3d-drillpro",
  "eh3d-levelling",
+ "eh3d-parser-hpgl",
  "eh3d-project",
  "eh3d-routepro-protocol",
  "eh3d-summary",

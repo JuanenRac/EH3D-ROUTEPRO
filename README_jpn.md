@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Rust-DEA584.svg" alt="Rust">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Version-0.2.6-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.2.7-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -27,7 +27,7 @@
 
 | | |
 |---|---|
-| バージョン | `0.2.6` |
+| バージョン | `0.2.7` |
 | 成熟度 | 足場 |
 | テスト | 201 |
 | 技術スタック | Rust |
@@ -101,7 +101,7 @@
 
 ## 🧩 EH3D での役割
 
-EH3D-ROUTEPRO は EH3D-DRILLPRO のフライス加工向けの姉妹プロジェクトで、パスで依存しています。フォルダー `EH3D-DRILLPRO` をこのフォルダーの隣に置く必要があります。シリアルプロトコル、画面、言語対応を再利用します。今のところ他の EH3D リポジトリには依存していません。 マシンのファイル（穴あけファイル、HP-GL ファイル、工具テーブル、マシン設定）は EH3D-COMMON のクレート `eh3d-bungard-formats` から来るため、これも隣のフォルダーに置く必要があります。
+EH3D-ROUTEPRO は EH3D-DRILLPRO のフライス加工向けの姉妹プロジェクトで、パスで依存しています。フォルダー `EH3D-DRILLPRO` をこのフォルダーの隣に置く必要があります。シリアルプロトコル、画面、言語対応を再利用します。今のところ他の EH3D リポジトリには依存していません。 マシンのファイル（穴あけファイル、HP-GL ファイル、工具テーブル、マシン設定）は EH3D-COMMON のクレート `eh3d-bungard-formats` から来るため、これも隣のフォルダーに置く必要があります。プロットファイルは EH3D-CORE-LIBS のクレート `eh3d-parser-hpgl` が読み込むため、これも隣のフォルダーに置く必要があります。
 
 ## 🏛️ アーキテクチャ
 

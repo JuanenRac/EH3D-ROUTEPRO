@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Rust-DEA584.svg" alt="Rust">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Version-0.2.6-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.2.7-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -27,7 +27,7 @@
 
 | | |
 |---|---|
-| Versión | `0.2.6` |
+| Versión | `0.2.7` |
 | Madurez | Andamiaje |
 | Pruebas | 201 |
 | Pila tecnológica | Rust |
@@ -101,7 +101,7 @@ El original es el programa cerrado para MS-DOS de Bungard que fresa con las máq
 
 ## 🧩 Papel en EH3D
 
-EH3D-ROUTEPRO es el hermano de fresado de EH3D-DRILLPRO y depende de él por ruta: la carpeta `EH3D-DRILLPRO` debe estar junto a esta. Reutiliza el protocolo serie, la pantalla y el soporte de idiomas. Todavía no depende de ningún otro repositorio de EH3D. Los ficheros de la máquina (el de taladrado, el HP-GL, las tablas de herramientas y la configuración de la máquina) vienen del crate `eh3d-bungard-formats` de EH3D-COMMON, que también tiene que estar a su lado.
+EH3D-ROUTEPRO es el hermano de fresado de EH3D-DRILLPRO y depende de él por ruta: la carpeta `EH3D-DRILLPRO` debe estar junto a esta. Reutiliza el protocolo serie, la pantalla y el soporte de idiomas. Todavía no depende de ningún otro repositorio de EH3D. Los ficheros de la máquina (el de taladrado, el HP-GL, las tablas de herramientas y la configuración de la máquina) vienen del crate `eh3d-bungard-formats` de EH3D-COMMON, que también tiene que estar a su lado. Los ficheros de trazado los lee el crate `eh3d-parser-hpgl` de EH3D-CORE-LIBS, que también tiene que estar a su lado.
 
 ## 🏛️ Arquitectura
 

@@ -16,6 +16,7 @@ The official state of each capability is in `REQUIREMENTS.md`. The register has 
 ## What it needs from other repositories
 
 * `EH3D-DRILLPRO`: the protocol, the machine file and the screens, as a sibling folder at the version named in the workflows.
+* `EH3D-CORE-LIBS`: the crate `eh3d-parser-hpgl`, the reader of the plot files, as a sibling folder at the version named in the workflows.
 * A Bungard CCD machine and a person at it, for any routing job that is not simulated.
 * `EH3D-SERVER`, for the connection `server`; that path has only been exercised against the simulator.
 

@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Rust-DEA584.svg" alt="Rust">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Version-0.2.6-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.2.7-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -27,7 +27,7 @@
 
 | | |
 |---|---|
-| 版本 | `0.2.6` |
+| 版本 | `0.2.7` |
 | 成熟度 | 脚手架 |
 | 测试 | 201 |
 | 技术栈 | Rust |
@@ -101,7 +101,7 @@
 
 ## 🧩 在 EH3D 中的角色
 
-EH3D-ROUTEPRO 是 EH3D-DRILLPRO 的铣削姊妹项目，并通过路径依赖它：文件夹 `EH3D-DRILLPRO` 必须与本文件夹并列。它复用串行协议、屏幕和语言支持。它目前不依赖 EH3D 的其他仓库。 机器的文件（钻孔文件、HP-GL 文件、刀具表和机器配置）来自 EH3D-COMMON 的 crate `eh3d-bungard-formats`，它同样必须放在旁边。
+EH3D-ROUTEPRO 是 EH3D-DRILLPRO 的铣削姊妹项目，并通过路径依赖它：文件夹 `EH3D-DRILLPRO` 必须与本文件夹并列。它复用串行协议、屏幕和语言支持。它目前不依赖 EH3D 的其他仓库。 机器的文件（钻孔文件、HP-GL 文件、刀具表和机器配置）来自 EH3D-COMMON 的 crate `eh3d-bungard-formats`，它同样必须放在旁边。绘图文件由 EH3D-CORE-LIBS 的 crate `eh3d-parser-hpgl` 读取，它同样必须放在旁边。
 
 ## 🏛️ 架构
 

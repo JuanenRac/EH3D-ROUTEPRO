@@ -542,13 +542,13 @@ impl App {
             Some(dxf::EXTENSION) => limits
                 .guard(&text)
                 .map_err(|e| refusal(e, lang))
-                .and_then(|v| dxf::outline(&text, segments).map(|p| (p, v))),
+                .and_then(|v| dxf::outline(&text, segments).map(|p| (hpgl::from_older(p), v))),
             Some(e) if gerber::OUTLINE_EXTENSIONS.contains(&e) => limits
                 .guard(&text)
                 .map_err(|e| refusal(e, lang))
                 .and_then(|v| {
                     if gerber::looks_like_outline(&name, &text) {
-                        gerber::outline(&text, segments).map(|p| (p, v))
+                        gerber::outline(&text, segments).map(|p| (hpgl::from_older(p), v))
                     } else {
                         Err("not the outline of a board".to_string())
                     }

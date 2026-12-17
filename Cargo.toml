@@ -1,6 +1,6 @@
 [package]
 name = "eh3d-routepro"
-version = "0.2.6"
+version = "0.2.7"
 edition = "2021"
 description = "Open implementation of the Bungard CCD routing workflow (HP-GL input and machine protocol)"
 license = "GPL-3.0-or-later"
@@ -29,6 +29,8 @@ console = ["eh3d-drillpro/console"]
 [dependencies]
 # the files of the Bungard machines (HP-GL file, tool table), shared with DRILLPRO and the modern interface
 eh3d-bungard-formats = { version = ">=0.0.1", path = "../EH3D-COMMON/crates/formats" }
+# the reader of the plot files, shared with the other programs that read them (the formats of the Bungard machines above still give the checks of a file and its limits)
+eh3d-parser-hpgl = { version = ">=0.1.9", path = "../EH3D-CORE-LIBS/crates/eh3d-parser-hpgl" }
 eh3d-levelling = { version = ">=0.0.1", path = "../EH3D-COMMON/crates/levelling" }
 eh3d-summary = { version = ">=0.0.1", path = "../EH3D-COMMON/crates/summary" }
 serde_json = "1"
