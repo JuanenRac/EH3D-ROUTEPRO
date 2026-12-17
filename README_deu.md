@@ -101,7 +101,7 @@ Das Original ist das geschlossene MS-DOS-Programm von Bungard, das mit den CCD-M
 
 ## 🧩 Rolle in EH3D
 
-EH3D-ROUTEPRO ist das Fräs-Geschwister von EH3D-DRILLPRO und hängt per Pfad davon ab: Der Ordner `EH3D-DRILLPRO` muss neben diesem liegen. Es verwendet das serielle Protokoll, den Bildschirm und die Sprachunterstützung wieder. Es hängt noch von keinem anderen EH3D-Repository ab. Die Dateien der Maschine (die Bohrdatei, die HP-GL-Datei, die Werkzeugtabellen und die Maschinenkonfiguration) stammen aus dem Crate `eh3d-bungard-formats` von EH3D-COMMON, das ebenfalls daneben liegen muss.
+EH3D-ROUTEPRO ist das Fräs-Geschwister von EH3D-DRILLPRO und hängt per Pfad davon ab: Der Ordner `EH3D-DRILLPRO` muss neben diesem liegen. Es verwendet das serielle Protokoll, den Bildschirm und die Sprachunterstützung wieder. Es hängt noch von keinem anderen EH3D-Repository ab. Die Dateien der Maschine (die Bohrdatei, die HP-GL-Datei, die Werkzeugtabellen und die Maschinenkonfiguration) stammen aus dem Crate `eh3d-bungard-formats` von EH3D-COMMON, das ebenfalls daneben liegen muss. Die Plot-Dateien liest der Crate `eh3d-parser-hpgl` von EH3D-CORE-LIBS, das ebenfalls daneben liegen muss.
 
 ## 🏛️ Architektur
 

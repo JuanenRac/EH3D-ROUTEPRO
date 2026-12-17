@@ -8,7 +8,8 @@
 
 pub mod app;
 pub mod eh3dfile;
-pub use eh3d_bungard_formats::{dxf, gerber, hpgl};
+pub use eh3d_bungard_formats::{dxf, gerber};
+pub mod hpgl;
 pub mod job;
 pub mod offset;
 pub mod texts;
