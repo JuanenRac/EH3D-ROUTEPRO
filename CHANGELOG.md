@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The workflows build against the current EH3D-COMMON; the older pinned version no longer had every field the tests use.
+
 ## [0.2.7] - The plot files are read by the reader shared by the suite, and a plot with a number that is not finite is refused
 
 - **The plot files are read by the reader shared by the suite:** `src/hpgl.rs` reads them with the crate `eh3d-parser-hpgl` of EH3D-CORE-LIBS (a sibling folder, `v0.1.9` in the workflows) and keeps the checks of a file and the limits of its size of the formats of the Bungard machines. A test (`tests/hpgl_reader.rs`) reads the examples, the test plots and plots that use every command with both readers and plans the job from each: the paths, the pens, the commands left out and the planned job are the same, byte for byte, and the checks tell the same.
