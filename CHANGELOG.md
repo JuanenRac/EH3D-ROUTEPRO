@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The exit codes of `routepro-plan` follow the one convention of the suite:** 0 means done, 1 means a check was not passed or the work could not be done (a project that is out of date, a file that cannot be read), and 2 means a wrong use (unknown option or value, a missing argument, a project name that does not exist). The former 2 for an out-of-date project is now 1; the reason stays in the message. The machine-file commands take their codes from the drilling program of the same suite. New tests cover each code, and the READMEs in the eight languages tell it.
 - The workflows build against the current EH3D-COMMON; the older pinned version no longer had every field the tests use.
 - The third-party notices list the crates the build now uses.
 

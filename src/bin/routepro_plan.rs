@@ -10,9 +10,13 @@
 //! `DIR` is the folder of `ROUTEPRO.RCF` and `ROUTEPRO.RTD` (the folder of the program by default). The lines are the same for the same files: the paths, the pens, the steps of the
 //! plan, how far each axis goes, the time, the checks of the work and the verdict of the dry run against the course of the machine file.
 //!
-//! The `.eh3d` project of the suite: `routepro-plan project info FILE.eh3d` shows the layers of the job and the plans kept in the project (it ends with the code 2 when they are out
+//! The `.eh3d` project of the suite: `routepro-plan project info FILE.eh3d` shows the layers of the job and the plans kept in the project (it ends with the code 1 when they are out
 //! of date), and `routepro-plan project plan FILE.eh3d [--layer NAME] [--data DIR] [--lang CODE]` plans each outline layer of the job (or the one named) and keeps each plan in the
 //! branch `routepro/` only.
+//!
+//! The exit codes are those of the suite: 0 when the run went well, 1 when a check was not passed (the plans of a project are out of date) or the work could not be done (a file that
+//! is not there or cannot be read), 2 when the command line was used wrongly (an option or a command that does not exist, a value that is missing or is not valid). Which check
+//! failed is said in the message, not in the code.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -22,13 +26,42 @@ use eh3d_project::manufacturing as suite;
 use eh3d_routepro::app::App;
 use eh3d_routepro::eh3dfile;
 
+/// Why a run ended badly: the command line was used wrongly (the program ends with 2) or the work could not be done or a check was not passed (1).
+#[derive(Debug)]
+enum Fail {
+    Usage(String),
+    Work(String),
+}
+
+impl From<String> for Fail {
+    fn from(message: String) -> Self {
+        Fail::Work(message)
+    }
+}
+
+impl Fail {
+    /// The code of the exit convention of the suite.
+    fn code(&self) -> u8 {
+        match self {
+            Fail::Usage(_) => 2,
+            Fail::Work(_) => 1,
+        }
+    }
+
+    fn message(&self) -> &str {
+        match self {
+            Fail::Usage(m) | Fail::Work(m) => m,
+        }
+    }
+}
+
 const USAGE: &str = "usage: routepro-plan FILE.PLT [--data DIR] [--lang CODE]\n       routepro-plan project info FILE.eh3d\n       routepro-plan project plan FILE.eh3d [--layer NAME] [--data DIR] [--lang CODE]";
 
-/// `project info FILE` and `project plan FILE`: the code the program ends with (0 clean, 2 out of date).
-fn project(args: &[String], layer: Option<&str>, lang: Lang, data: &Path) -> Result<u8, String> {
+/// `project info FILE` and `project plan FILE`: the code the program ends with (0 clean, 1 out of date).
+fn project(args: &[String], layer: Option<&str>, lang: Lang, data: &Path) -> Result<u8, Fail> {
     let (what, file) = match args {
         [what, file] => (what.as_str(), Path::new(file)),
-        _ => return Err(USAGE.into()),
+        _ => return Err(Fail::Usage(USAGE.into())),
     };
     match what {
         "info" if layer.is_none() => {
@@ -38,7 +71,7 @@ fn project(args: &[String], layer: Option<&str>, lang: Lang, data: &Path) -> Res
             }
             if state.out_of_date {
                 eprintln!("{}", suite::out_of_date_message(&eh3dfile::KIT));
-                return Ok(2);
+                return Ok(1);
             }
             Ok(0)
         }
@@ -74,11 +107,11 @@ fn project(args: &[String], layer: Option<&str>, lang: Lang, data: &Path) -> Res
             }
             Ok(0)
         }
-        _ => Err(USAGE.into()),
+        _ => Err(Fail::Usage(USAGE.into())),
     }
 }
 
-fn run(mut args: Vec<String>) -> Result<u8, String> {
+fn run(mut args: Vec<String>) -> Result<u8, Fail> {
     let mut take = |name: &str| -> Result<Option<String>, String> {
         match args.iter().position(|a| a == name) {
             Some(i) => {
@@ -92,21 +125,23 @@ fn run(mut args: Vec<String>) -> Result<u8, String> {
             None => Ok(None),
         }
     };
-    let lang = match take("--lang")? {
+    let lang = match take("--lang").map_err(Fail::Usage)? {
         Some(c) => Lang::from_code(&c)
-            .ok_or_else(|| format!("--lang '{c}' is not a language of the program"))?,
+            .ok_or_else(|| Fail::Usage(format!("--lang '{c}' is not a language of the program")))?,
         None => Lang::En,
     };
-    let data = take("--data")?.map_or_else(|| PathBuf::from("."), PathBuf::from);
-    let layer = take("--layer")?;
+    let data = take("--data")
+        .map_err(Fail::Usage)?
+        .map_or_else(|| PathBuf::from("."), PathBuf::from);
+    let layer = take("--layer").map_err(Fail::Usage)?;
     if let Some(o) = args.iter().find(|a| a.starts_with("--")) {
-        return Err(format!("{o}: unknown option"));
+        return Err(Fail::Usage(format!("{o}: unknown option")));
     }
     if args.len() > 1 && args[0] == "project" {
         return project(&args[1..], layer.as_deref(), lang, &data);
     }
     if args.len() != 1 || layer.is_some() {
-        return Err(USAGE.into());
+        return Err(Fail::Usage(USAGE.into()));
     }
     let mut app = App::new(lang, &data);
     app.load_file(Path::new(&args[0]));
@@ -120,8 +155,8 @@ fn main() -> ExitCode {
     match run(std::env::args().skip(1).collect()) {
         Ok(code) => ExitCode::from(code),
         Err(e) => {
-            eprintln!("error: {e}");
-            ExitCode::from(1)
+            eprintln!("error: {}", e.message());
+            ExitCode::from(e.code())
         }
     }
 }

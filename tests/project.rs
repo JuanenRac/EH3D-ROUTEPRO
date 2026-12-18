@@ -132,7 +132,7 @@ fn a_job_that_changes_makes_the_plans_out_of_date_and_a_refusal_writes_nothing()
     let path = project(dir.path());
     assert!(run(&path, &["plan"]).status.success());
     write_job(&path, OTHER);
-    assert_eq!(run(&path, &["info"]).status.code(), Some(2));
+    assert_eq!(run(&path, &["info"]).status.code(), Some(1));
     assert!(run(&path, &["plan", "--layer", "board.gko"])
         .status
         .success());
