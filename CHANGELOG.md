@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 - The workflows build against the current EH3D-COMMON; the older pinned version no longer had every field the tests use.
+- The third-party notices list the crates the build now uses.
 
 ## [0.2.7] - The plot files are read by the reader shared by the suite, and a plot with a number that is not finite is refused
 
