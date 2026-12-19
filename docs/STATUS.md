@@ -6,7 +6,7 @@ EH3D-ROUTEPRO works on a computer and on the simulator: the readers, the planner
 
 ## Capabilities
 
-The official state of each capability is in `REQUIREMENTS.md`. The register has 49 requirements: 40 implemented, 5 prototype, 4 planned and 0 validated. By progress: 40 done, 5 partial, 0 pending and 4 blocked. This page never states a state that `REQUIREMENTS.md` does not.
+The official state of each capability is in `REQUIREMENTS.md`. The register has 50 requirements: 41 implemented, 5 prototype, 4 planned and 0 validated. By progress: 41 done, 5 partial, 0 pending and 4 blocked. This page never states a state that `REQUIREMENTS.md` does not.
 
 ## Open questions
 
