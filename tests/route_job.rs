@@ -411,3 +411,33 @@ fn a_height_map_with_no_height_under_the_work_refuses_the_job() {
     assert!(found.x_mm >= 50.0 && found.lift_mm.is_nan(), "{found:?}");
     assert_eq!(check_levelling(&[], &m, Some(&empty), 2.0), Ok(()));
 }
+
+#[test]
+fn the_height_of_a_path_without_a_map_is_the_depth_of_the_tool_at_its_own_points() {
+    use eh3d_routepro::job::path_profile;
+    let points = [(0.0, 0.0), (100.0, 0.0), (100.0, 30.0)];
+    let profile = path_profile(&points, 0.4, None);
+    assert_eq!(profile.len(), points.len());
+    for (p, &(x, y)) in profile.iter().zip(&points) {
+        assert_eq!((p.x_mm, p.y_mm, p.z_mm, p.vertex), (x, y, Some(-0.4), true));
+    }
+    assert!(path_profile(&[], 0.4, None).is_empty());
+    assert_eq!(path_profile(&points, f64::NAN, None)[0].z_mm, None);
+}
+
+#[test]
+fn the_height_of_a_path_follows_the_table_between_its_points_and_says_where_it_is_not_known() {
+    use eh3d_routepro::job::path_profile;
+    // a table that rises 1 mm in 100 mm along X and is not measured past 80 mm
+    let lift = |x: f64, _y: f64| (x <= 80.0).then_some(x / 100.0);
+    let profile = path_profile(&[(0.0, 0.0), (100.0, 0.0)], 0.5, Some(&lift));
+    assert_eq!(profile.len(), 11);
+    assert_eq!(profile.iter().filter(|p| p.vertex).count(), 2);
+    for p in &profile {
+        match p.z_mm {
+            Some(z) => assert!((z - (p.x_mm / 100.0 - 0.5)).abs() < 1e-9, "{p:?}"),
+            None => assert!(p.x_mm > 80.0, "{p:?}"),
+        }
+    }
+    assert_eq!(profile.iter().filter(|p| p.z_mm.is_none()).count(), 2);
+}

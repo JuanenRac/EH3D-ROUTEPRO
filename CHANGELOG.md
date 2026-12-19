@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The height of a path can be asked point by point (`job::path_profile`):** the plot holds no height, so each point gets an optional one worked out from the depth of the tool and, when a height map is given, from the table, with a point every 10 mm where the levelled plan moves Z; where the map cannot say, the point has no height. It changes nothing in what is sent to a machine. 2 new tests.
+
 - **The exit codes of `routepro-plan` follow the one convention of the suite:** 0 means done, 1 means a check was not passed or the work could not be done (a project that is out of date, a file that cannot be read), and 2 means a wrong use (unknown option or value, a missing argument, a project name that does not exist). The former 2 for an out-of-date project is now 1; the reason stays in the message. The machine-file commands take their codes from the drilling program of the same suite. New tests cover each code, and the READMEs in the eight languages tell it.
 - **The lints are the same block in every Rust repository of the suite:** `[workspace.lints.rust]` refuses unsafe code and `[workspace.lints.clippy]` denies the default groups plus `dbg_macro`, `todo` and `unimplemented`; every package takes the block with `[lints] workspace = true`; the calls of the system that really need unsafe code carry an explicit allowance and the reason for it.
 - The workflows build against the current EH3D-COMMON; the older pinned version no longer had every field the tests use.

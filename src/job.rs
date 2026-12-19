@@ -119,6 +119,60 @@ pub fn check_levelling(
     Ok(())
 }
 
+/// One point of the height profile of a path.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ProfilePoint {
+    /// Where the point is, in mm of the machine.
+    pub x_mm: f64,
+    /// Where the point is, in mm of the machine.
+    pub y_mm: f64,
+    /// The height of the tip of the tool there, in mm from the top of the board where the work starts (negative is into the board). `None` where it cannot be said:
+    /// the height map has no height there, or the depth is not a number.
+    pub z_mm: Option<f64>,
+    /// True at a point of the path itself, false at a point between two of them (where Z moves on a table that is not flat).
+    pub vertex: bool,
+}
+
+/// The height of a path, point by point, for a picture or a report: the plot holds no height, so it is worked out from the depth of the tool and, when there is one,
+/// from the table. `lift` says how much higher the table is at a place than where the work starts (`None`: not known there). Without it the table is flat and the
+/// points are those of the path. With it each segment is divided into the pieces of 10 mm (`LEVEL_PIECE_MM`) at whose ends the levelled plan moves Z.
+pub fn path_profile(
+    points_mm: &[(f64, f64)],
+    depth_mm: f64,
+    lift: Option<&dyn Fn(f64, f64) -> Option<f64>>,
+) -> Vec<ProfilePoint> {
+    let at = |(x_mm, y_mm): (f64, f64), vertex: bool| {
+        let rise = lift.map_or(Some(0.0), |f| f(x_mm, y_mm));
+        ProfilePoint {
+            x_mm,
+            y_mm,
+            z_mm: rise.map(|r| r - depth_mm).filter(|z| z.is_finite()),
+            vertex,
+        }
+    };
+    let Some(&first) = points_mm.first() else {
+        return Vec::new();
+    };
+    let mut out = vec![at(first, true)];
+    for pair in points_mm.windows(2) {
+        let (from, to) = (pair[0], pair[1]);
+        if lift.is_some() {
+            let length = (to.0 - from.0).hypot(to.1 - from.1);
+            let pieces =
+                ((length / LEVEL_PIECE_MM).ceil().max(1.0) as u32).min(MAX_PIECES_PER_SEGMENT);
+            for k in 1..pieces {
+                let t = k as f64 / pieces as f64;
+                out.push(at(
+                    (from.0 + (to.0 - from.0) * t, from.1 + (to.1 - from.1) * t),
+                    false,
+                ));
+            }
+        }
+        out.push(at(to, true));
+    }
+    out
+}
+
 /// Plans one polyline. `from` is the current XY position in plotter units;
 /// returns the steps and the final position, also in plotter units.
 pub fn plan_path(
