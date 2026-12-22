@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Keeping the old offset no longer adds it twice (safety, seen on the simulator only):** the Offset Teach window takes the head to the old offset it shows before any move is taken (needs the matching EH3D-DRILLPRO change).
+
+- **A head moved by hand can be stopped:** Esc stops the reference run or the move in progress, and keys pressed while the head moves are not queued.
+
+- **A busy server does not end the following of a job, nor its stop:** after 503, 429, 401 or no answer the job stays followed and can be stopped; the screen says so, and leaving after a stop still sends it.
+
+- **The places of the tool changer are checked for every pen, and a machine of this computer is not started without its machine file.**
+
 ## [0.2.8] - Checked arithmetic in the release build and tidier CI
 
 ### Changed

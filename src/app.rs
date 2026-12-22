@@ -103,6 +103,8 @@ pub struct App {
     /// The layer of a project that is loaded, when the job came from an `.eh3d` file.
     project: Option<ProjectJob>,
     teach: Option<eh3d_drillpro::runner::TeachSession>,
+    /// The link the next hand session uses instead of the one of the connection (a simulator that is watched).
+    teach_link: Option<Box<dyn eh3d_drillpro::protocol::Transport + Send>>,
     mode: Mode,
     dir: PathBuf,
     entries: Vec<Entry>,
@@ -183,6 +185,7 @@ impl App {
             connection: ConnectionConfig::default(),
             run: None,
             teach: None,
+            teach_link: None,
             summary: None,
             summary_ok: false,
             quit: false,
@@ -205,6 +208,12 @@ impl App {
     }
 
     /// Machine data for the job: from the configuration file when it was read, defaults otherwise.
+    /// The next hand session of the Offset window runs over this link instead of the one of the connection, also in the demonstration (a simulator that is
+    /// watched).
+    pub fn set_teach_link(&mut self, link: Box<dyn eh3d_drillpro::protocol::Transport + Send>) {
+        self.teach_link = Some(link);
+    }
+
     fn job_machine(&self) -> JobMachine {
         let mut machine = eh3d_drillpro::job::job_machine(
             self.settings.as_ref(),
@@ -611,9 +620,12 @@ impl App {
         let mut pens: Vec<u8> = paths.iter().map(|p| p.pen).collect();
         pens.sort_unstable();
         pens.dedup();
-        let rack =
-            eh3d_drillpro::job::job_rack_for(self.settings.as_ref(), pens.len(), &self.job_options)
-                .map_err(|why| why.message(self.lang))?;
+        let rack = eh3d_drillpro::job::job_rack_for_tools(
+            self.settings.as_ref(),
+            &pens,
+            &self.job_options,
+        )
+        .map_err(|why| why.message(self.lang))?;
         crate::job::check_tools(&paths, &self.tools, &self.job_machine())
             .map_err(|pen| format!("{} (T{pen})", tr(self.lang, Text::ErrToolParams)))?;
         self.check_levelling_of(&paths)?;
@@ -747,6 +759,14 @@ impl App {
             self.mode = Mode::FileDialog;
             return;
         }
+        // without the machine file there is no table to keep the work in: a machine of this computer is not moved
+        if self.settings.is_none()
+            && self.connection.is_real()
+            && self.connection.kind != eh3d_drillpro::protocol::connection::Kind::Server
+        {
+            self.error = Some(tr(self.lang, Text::NoConfigFile).to_string());
+            return;
+        }
         // a closing or a place of the tool changer that cannot be right is turned down here with the sentence the server would give, before anything is planned
         // or sent to the server or to the node
         if let Err(problem) = eh3d_drillpro::work_contract::check_rack_options(
@@ -819,17 +839,19 @@ impl App {
             let mut p: Vec<u8> = paths.iter().map(|p| p.pen).collect();
             p.sort_unstable();
             p.dedup();
-            p.len()
+            p
         };
-        let rack =
-            match eh3d_drillpro::job::job_rack_for(self.settings.as_ref(), pens, &self.job_options)
-            {
-                Ok(rack) => rack,
-                Err(why) => {
-                    self.error = Some(why.message(self.lang));
-                    return;
-                }
-            };
+        let rack = match eh3d_drillpro::job::job_rack_for_tools(
+            self.settings.as_ref(),
+            &pens,
+            &self.job_options,
+        ) {
+            Ok(rack) => rack,
+            Err(why) => {
+                self.error = Some(why.message(self.lang));
+                return;
+            }
+        };
         if let Err(pen) = crate::job::check_tools(&paths, &self.tools, &self.job_machine()) {
             self.error = Some(format!("{} (T{pen})", tr(self.lang, Text::ErrToolParams)));
             return;
@@ -1169,7 +1191,7 @@ impl App {
                 match (live, input) {
                     // A job on the real machine: Enter answers a dialog, Esc stops it, and once it has ended Esc leaves.
                     (Some(real), Input::Enter) => real.confirm(),
-                    (Some(real), Input::Esc) if !real.finished() => real.cancel(),
+                    (Some(real), Input::Esc) if !real.may_leave() => real.cancel(),
                     (_, Input::Esc) => {
                         self.mode = Mode::Main;
                         self.run = None;
@@ -1507,10 +1529,13 @@ impl App {
             Some(line) if hold != Hold::Impossible => line.to_string(),
             _ => status,
         };
+        let silent = r.real.as_ref().and_then(|x| x.link_line(self.lang));
+        let status = silent.map_or(status, str::to_string);
         let attention = matches!(
             real,
             Some(RunState::WaitPause(_)) | Some(RunState::Failed(_))
-        ) || matches!(hold, Hold::Paused { .. } | Hold::SpindleRestarted);
+        ) || matches!(hold, Hold::Paused { .. } | Hold::SpindleRestarted)
+            || silent.is_some();
         s.text(
             x + 2,
             y + 2,
@@ -1750,16 +1775,46 @@ impl eh3d_drillpro::classic::engine::ClassicEngine for App {
     }
 
     fn teach_begin(&mut self) {
-        self.teach = self.connection.is_real().then(|| {
+        self.teach_begin_at((0.0, 0.0));
+    }
+
+    fn jog_now(&mut self, dx: i32, dy: i32, dz: i32) -> bool {
+        const MIL_MM: f64 = 0.0254;
+        self.teach
+            .as_ref()
+            .is_none_or(|t| t.try_jog(dx as f64 * MIL_MM, dy as f64 * MIL_MM, dz as f64 * MIL_MM))
+    }
+
+    fn teach_stop(&mut self) -> bool {
+        self.teach.as_ref().is_some_and(|t| t.stop())
+    }
+
+    fn link_line(&self) -> Option<&'static str> {
+        let real = self.run.as_ref()?.real.as_ref()?;
+        real.link_line(self.lang)
+    }
+
+    fn stopping(&self) -> bool {
+        self.run
+            .as_ref()
+            .and_then(|r| r.real.as_ref())
+            .is_some_and(|r| r.on_server() && !r.finished())
+    }
+
+    fn teach_begin_at(&mut self, at_mm: (f64, f64)) {
+        let link = self.teach_link.take();
+        self.teach = (self.connection.is_real() || link.is_some()).then(|| {
             // the head of the hand session stays on the table of the machine file (the largest table when there is none)
             let reach = self
                 .settings
                 .as_ref()
                 .map_or(eh3d_drillpro::runner::TEACH_DEFAULT_REACH_MM, |m| m.clip_mm);
-            eh3d_drillpro::runner::TeachSession::start_within(
+            eh3d_drillpro::runner::TeachSession::start_with_link(
+                link,
                 self.connection.clone(),
                 self.job_machine(),
                 reach,
+                at_mm,
             )
         });
     }
@@ -2205,6 +2260,13 @@ impl eh3d_drillpro::classic::engine::ClassicEngine for App {
     }
 
     fn stop(&mut self) {
+        // a job on the server goes on when its screen is left: it is told to stop and followed until it has, or until the server does not answer
+        if let Some(real) = self.run.as_ref().and_then(|r| r.real.as_ref()) {
+            if real.on_server() && !real.may_leave() {
+                real.cancel();
+                return;
+            }
+        }
         self.run = None;
         self.mode = Mode::Main;
     }
