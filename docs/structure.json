@@ -85,6 +85,45 @@
             "zh": "routepro、routepro-console 和 routepro-plan",
             "pt": "routepro, routepro-console e routepro-plan"
           }
+        },
+        {
+          "name": "hpgl.rs",
+          "desc": {
+            "en": "the plot files the program cuts and the checks of a file before it is cut",
+            "es": "los ficheros de trazado que corta el programa y las comprobaciones de un fichero antes de cortarlo",
+            "de": "die Plotdateien, die das Programm schneidet, und die Prüfungen einer Datei vor dem Schnitt",
+            "fr": "les fichiers de tracé que le programme coupe et les contrôles d'un fichier avant la coupe",
+            "it": "i file di tracciato che il programma taglia e i controlli di un file prima del taglio",
+            "ja": "プログラムが切るプロットファイルと、切る前のファイルのチェック",
+            "zh": "程序所切割的绘图文件，以及切割前对文件的检查",
+            "pt": "os ficheiros de traçado que o programa corta e as verificações de um ficheiro antes do corte"
+          }
+        },
+        {
+          "name": "offset.rs",
+          "desc": {
+            "en": "the path of the centre of the cutter: a closed path moved by the radius of the cutter",
+            "es": "el camino del centro de la fresa: un camino cerrado desplazado por el radio de la fresa",
+            "de": "der Weg der Fräsermitte: ein geschlossener Pfad, um den Fräserradius versetzt",
+            "fr": "le chemin du centre de la fraise : un chemin fermé décalé du rayon de la fraise",
+            "it": "il percorso del centro della fresa: un percorso chiuso spostato del raggio della fresa",
+            "ja": "カッター中心の経路：カッター半径だけずらした閉じた経路",
+            "zh": "铣刀中心的路径：按铣刀半径偏移的闭合路径",
+            "pt": "o caminho do centro da fresa: um caminho fechado deslocado pelo raio da fresa"
+          }
+        },
+        {
+          "name": "lib.rs",
+          "desc": {
+            "en": "the library: the HP-GL routing front end for the Bungard CCD machine",
+            "es": "la biblioteca: el front end de fresado HP-GL para la máquina Bungard CCD",
+            "de": "die Bibliothek: das HP-GL-Fräs-Frontend für die Bungard-CCD-Maschine",
+            "fr": "la bibliothèque : le front end de défonçage HP-GL pour la machine Bungard CCD",
+            "it": "la libreria: il front end di fresatura HP-GL per la macchina Bungard CCD",
+            "ja": "ライブラリ：Bungard CCD マシン用の HP-GL ルーティングフロントエンド",
+            "zh": "库：用于 Bungard CCD 机器的 HP-GL 铣削前端",
+            "pt": "a biblioteca: o front end de fresagem HP-GL para a máquina Bungard CCD"
+          }
         }
       ]
     },
@@ -251,6 +290,19 @@
             "ja": "従来の画面とその検証方法",
             "zh": "经典界面及其核对方式",
             "pt": "os ecrãs clássicos e como são verificados"
+          }
+        },
+        {
+          "name": "THIRD_PARTY_NOTICES",
+          "desc": {
+            "en": "the third-party notices: the crates the program is built with and their licences",
+            "es": "los avisos de terceros: las bibliotecas con las que se compila el programa y sus licencias",
+            "de": "die Hinweise zu Drittanbietern: die Crates, mit denen das Programm gebaut wird, und ihre Lizenzen",
+            "fr": "les mentions des tiers : les crates avec lesquelles le programme est construit et leurs licences",
+            "it": "gli avvisi di terze parti: i crate con cui è costruito il programma e le loro licenze",
+            "ja": "サードパーティの通知：プログラムのビルドに使うクレートとそのライセンス",
+            "zh": "第三方声明：构建程序所用的 crate 及其许可证",
+            "pt": "os avisos de terceiros: os crates com que o programa é compilado e as suas licenças"
           }
         }
       ]
