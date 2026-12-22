@@ -1751,7 +1751,16 @@ impl eh3d_drillpro::classic::engine::ClassicEngine for App {
 
     fn teach_begin(&mut self) {
         self.teach = self.connection.is_real().then(|| {
-            eh3d_drillpro::runner::TeachSession::start(self.connection.clone(), self.job_machine())
+            // the head of the hand session stays on the table of the machine file (the largest table when there is none)
+            let reach = self
+                .settings
+                .as_ref()
+                .map_or(eh3d_drillpro::runner::TEACH_DEFAULT_REACH_MM, |m| m.clip_mm);
+            eh3d_drillpro::runner::TeachSession::start_within(
+                self.connection.clone(),
+                self.job_machine(),
+                reach,
+            )
         });
     }
 
