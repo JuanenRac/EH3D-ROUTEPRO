@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- The workflows build against the current EH3D-DRILLPRO, which now limits the depth of the hand session.
+
 - **The Offset Teach window keeps the head on the table of the machine file (safety, seen on the simulator only):** the hand session was started with no limit on X and Y and the window alone kept the head on the table; it now starts within the travel of the machine file (`clip`, the largest table when the file says nothing), and the session never goes below the depth of the machine (see EH3D-DRILLPRO). Nothing was tried on a machine.
 
 - The README now starts with the name and e-mail of the author.
