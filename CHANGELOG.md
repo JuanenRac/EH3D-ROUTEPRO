@@ -6,6 +6,18 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The workflows are checked by zizmor, as advice:** `.github/workflows/zizmor.yml` calls the shared reusable workflow, pinned by its full commit; only a finding of high severity fails the run, and everything from low severity up is listed in the summary of the run.
+
+- **A clone of a sibling repository is tried again, three times, when the network fails:** the steps of the workflows that clone or fetch a sibling (or the tool of the third-party notices) wait a few seconds and try again before they fail, so that a runner that is slow to reach GitHub does not turn the run red.
+
+- **The Rust job says when the tests leave folders in the temporary folder:** a last step on Linux counts the folders named `eh3d*` or `p3dp_cli_*` that remain and writes a warning; it never fails the job.
+
+- **A `release-checked` profile:** the release build with the checks of overflow on (`cargo test --profile release-checked`), so that an integer that overflows is a panic and not a wrap; the profile of the shipped release is unchanged.
+
+- **`build-test.sh` and `build-test.bat`:** a build that is checked and not kept (`cargo build --release --locked` and `cargo test --no-run --locked`); they never change the version, the manifest or the CHANGELOG.
+
+- **The shared checkers carry the e-mail of the author in their header** (`tools/status_lights.py` and `tools/universal_readme_check.py`), as the other tools do; the body of both is unchanged.
+
 - The workflows build against the current EH3D-DRILLPRO, which now limits the depth of the hand session.
 
 - **The Offset Teach window keeps the head on the table of the machine file (safety, seen on the simulator only):** the hand session was started with no limit on X and Y and the window alone kept the head on the table; it now starts within the travel of the machine file (`clip`, the largest table when the file says nothing), and the session never goes below the depth of the machine (see EH3D-DRILLPRO). Nothing was tried on a machine.
