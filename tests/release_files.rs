@@ -75,6 +75,18 @@ fn the_basic_configuration_is_read_whole() {
     let t = tools::parse(&latin1(&root("config/ROUTEPRO.RTD")));
     assert_eq!(t.len(), 15);
     assert!(t.iter().any(|t| t.number == 1));
+    // as shipped no line cuts deep: the depth is for the person to write (the isolation plots use pens 1 and 2)
+    for tool in &t {
+        assert!(
+            tool.depth_mm <= 0.1,
+            "tool {}: {} mm",
+            tool.number,
+            tool.depth_mm
+        );
+        assert_eq!(tool.iterations, 1, "tool {}", tool.number);
+    }
+    // the depth is measured from the top of the configured board: the usual 1.6 mm, never thinner than it
+    assert!(s.board_mm >= 1.6, "board {}", s.board_mm);
 }
 
 #[test]

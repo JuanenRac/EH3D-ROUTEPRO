@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The tool table that comes with the program no longer cuts deep (safety):** every line of `ROUTEPRO.RTD` is now 0.1 mm in one pass. The isolation plots of the suite use pens 1 and 2, whose lines cut 1.8 mm: through the board and into the base sheet. Write the depth of each pen you use (for example 1.8 to cut out a 1.6 mm board). A table you already have is not touched: check its lines.
+
+- **The board thickness that comes with the program is 1.60 mm (safety):** depths are measured from the top of the configured board, so the former 1.00 cut a 1.6 mm board 0.6 mm deeper than asked. A real board thicker than the value still is cut deeper by the difference.
+
+### Added
+
+- **The confirmation of a real machine says the depth of every pen and the board thickness** before anything moves.
+
 ## [0.2.9] - Safe hand moves with the DrillPro engine
 
 ### Fixed

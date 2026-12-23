@@ -31,6 +31,8 @@ PARA ROUTEPRO
   Lee "taladrar" como "fresar". La unidad de los ficheros HP-GL es el paso del plotter, 0,025 mm (2). Las líneas de ROUTEPRO.RTD son: herramienta,
   profundidad, pasadas, avance por la trayectoria, avance de la penetración, velocidad del husillo. El ángulo de cuerda de ROUTEPRO.RCF dice con qué finura se cortan los círculos en tramos rectos.
   ROUTEPRO todavía no admite el cambiador automático (ATC).
+  Tal como viene, cada herramienta corta solo 0,1 mm: escribe en ROUTEPRO.RTD la profundidad de cada pluma que uses (el aislamiento usa las plumas 1 y 2).
+  La profundidad se mide desde la cara de la placa de ROUTEPRO.RCF (1.60): una placa real más gruesa que ese valor se corta más hondo en la diferencia.
 
 SONIDOS (OPCIONAL)
   En machine.cfg: sound_finish y sound_tool_change. Cada uno es off (lo normal), default (un tono que hace el programa) o la ruta completa de un archivo WAV
