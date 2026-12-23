@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.2.9] - Safe hand moves with the DrillPro engine
+
 ### Fixed
 
 - **Keeping the old offset no longer adds it twice (safety, seen on the simulator only):** the Offset Teach window takes the head to the old offset it shows before any move is taken (needs the matching EH3D-DRILLPRO change).
