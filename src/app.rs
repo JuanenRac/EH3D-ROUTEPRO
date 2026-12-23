@@ -898,7 +898,9 @@ impl App {
                 return;
             }
             if tuning.confirm_start && !self.summary_ok {
-                self.summary = Some(summary.lines(self.lang));
+                let mut lines = summary.lines(self.lang);
+                lines.extend(depth_lines(self.lang, &self.tools, &pens, self.board_mm));
+                self.summary = Some(lines);
                 self.mode = Mode::ConfirmStart;
                 return;
             }
@@ -2302,6 +2304,54 @@ pub fn server_route_request(
         "skip_tools": options.skip_tools,
     });
     eh3d_drillpro::server_link::with_chain(request, options)
+}
+
+/// What the confirmation of a real machine says about the depth: every pen of the job with the depth it will be cut with, and the board thickness those
+/// depths are measured with (a board thicker than that is cut deeper by the difference).
+fn depth_lines(lang: Lang, tools: &[Tool], pens: &[u8], board_mm: f64) -> Vec<String> {
+    use eh3d_drillpro::classic::texts::{ctr, CText};
+    let mut lines: Vec<String> = pens
+        .chunks(4)
+        .map(|four| {
+            let each: Vec<String> = four
+                .iter()
+                .map(|&pen| format!("T{pen} {:.2}", crate::job::tool_for(tools, pen).depth_mm))
+                .collect();
+            format!("{}: {}", tr(lang, Text::ColDepth), each.join("  "))
+        })
+        .collect();
+    // the label of the window carries the letter that opens it ("Boar~d~", "... (~D~)"): only the word is said
+    let board = ctr(lang, CText::LblBoard).replace('~', "");
+    let board = board.split('(').next().unwrap_or_default();
+    lines.push(format!("{board}: {board_mm:.2} mm"));
+    lines
+}
+
+#[cfg(test)]
+mod depth_line_tests {
+    use super::*;
+
+    #[test]
+    fn the_confirmation_says_the_depth_of_every_pen_and_the_board() {
+        let tools = vec![Tool {
+            number: 1,
+            depth_mm: 1.8,
+            iterations: 2,
+            feed_xy_mm_min: 800,
+            feed_z_mm_min: 300,
+            spindle_rpm: 60000,
+        }];
+        // pen 5 is not in the table: the cautious depth it would be cut with is what is said
+        let lines = depth_lines(Lang::En, &tools, &[1, 2, 3, 4, 5], 1.6);
+        assert_eq!(
+            lines,
+            [
+                "Depth (mm): T1 1.80  T2 0.10  T3 0.10  T4 0.10",
+                "Depth (mm): T5 0.10",
+                "Board: 1.60 mm",
+            ]
+        );
+    }
 }
 
 #[cfg(test)]

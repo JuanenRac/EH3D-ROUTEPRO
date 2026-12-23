@@ -31,6 +31,8 @@ POUR ROUTEPRO
   Lisez « percer » comme « fraiser ». L'unité des fichiers HP-GL est le pas du traceur, 0,025 mm (2). Les lignes de ROUTEPRO.RTD sont : outil, profondeur,
   passes, avance le long du tracé, avance de plongée, vitesse de la broche. L'angle de corde de ROUTEPRO.RCF dit avec quelle finesse les cercles sont découpés en segments droits.
   ROUTEPRO ne gère pas encore le changeur d'outils (ATC).
+  Tel que livré, chaque outil ne coupe que 0,1 mm : écrivez dans ROUTEPRO.RTD la profondeur de chaque plume utilisée (l'isolation utilise les plumes 1 et 2).
+  La profondeur se mesure depuis le dessus de la carte de ROUTEPRO.RCF (1.60) : une carte plus épaisse est coupée d'autant plus profond.
 
 SONS (FACULTATIF)
   Dans machine.cfg : sound_finish et sound_tool_change. Chacun vaut off (par défaut), default (une tonalité que le programme fabrique) ou le chemin complet d'un fichier

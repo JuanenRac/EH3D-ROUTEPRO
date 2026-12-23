@@ -31,6 +31,8 @@ FÜR ROUTEPRO
   "Bohren" bedeutet hier "Fräsen". Die Einheit der HP-GL-Dateien ist der Plotterschritt, 0,025 mm (2). Die Zeilen von ROUTEPRO.RTD sind: Werkzeug, Tiefe,
   Durchgänge, Vorschub entlang der Bahn, Vorschub beim Eintauchen, Spindeldrehzahl. Der Sehnenwinkel in ROUTEPRO.RCF bestimmt, wie fein Kreise in gerade Stücke zerlegt werden.
   ROUTEPRO unterstützt den automatischen Werkzeugwechsler (ATC) noch nicht.
+  Im Lieferzustand fräst jedes Werkzeug nur 0,1 mm: tragen Sie in ROUTEPRO.RTD die Tiefe jedes benutzten Stifts ein (Isolationsplots nutzen die Stifte 1 und 2).
+  Die Tiefe zählt ab der Oberseite der Platine aus ROUTEPRO.RCF (1.60): eine dickere Platine wird um den Unterschied tiefer gefräst.
 
 TÖNE (OPTIONAL)
   In machine.cfg: sound_finish und sound_tool_change. Jede Zeile ist off (Standard), default (ein Ton, den das Programm erzeugt) oder der vollständige Pfad einer eigenen

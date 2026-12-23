@@ -31,6 +31,8 @@ PER ROUTEPRO
   Leggi "forare" come "fresare". L'unità dei file HP-GL è il passo del plotter, 0,025 mm (2). Le righe di ROUTEPRO.RTD sono: utensile, profondità,
   passate, avanzamento lungo il percorso, avanzamento di penetrazione, velocità del mandrino. L'angolo di corda di ROUTEPRO.RCF dice con che finezza i cerchi sono tagliati in tratti rettilinei.
   ROUTEPRO non supporta ancora il cambio utensile (ATC).
+  Così come arriva, ogni utensile taglia solo 0,1 mm: scrivi in ROUTEPRO.RTD la profondità di ogni penna che usi (l'isolamento usa le penne 1 e 2).
+  La profondità si misura dalla faccia superiore della scheda di ROUTEPRO.RCF (1.60): una scheda più spessa viene tagliata più a fondo della differenza.
 
 SUONI (FACOLTATIVO)
   In machine.cfg: sound_finish e sound_tool_change. Ognuno è off (predefinito), default (un tono che crea il programma) o il percorso completo di un file WAV

@@ -31,6 +31,8 @@ FOR ROUTEPRO
   Read "drill" as "cut". The unit of the HP-GL files is the plotter step, 0.025 mm (2). The lines of ROUTEPRO.RTD are: tool, depth, passes,
   feed along the path, feed of the plunge, spindle speed. The chord angle of ROUTEPRO.RCF says how finely circles are cut into straight pieces.
   The tool changer (ATC) is not supported by ROUTEPRO yet.
+  As shipped every tool cuts only 0.1 mm: write in ROUTEPRO.RTD the depth of each pen you use (isolation plots use pens 1 and 2). Depths are measured
+  from the top of the board of ROUTEPRO.RCF (1.60): a real board thicker than that value is cut deeper by the difference.
 
 SOUNDS (OPTIONAL)
   In machine.cfg: sound_finish and sound_tool_change. Each one is off (the default), default (a tone the program makes) or the full path of a WAV file
