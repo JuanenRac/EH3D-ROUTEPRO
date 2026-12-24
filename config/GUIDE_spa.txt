@@ -1,4 +1,4 @@
-GUÍA DE CONFIGURACIÓN - los ficheros explicados en palabras sencillas
+GUÍA DE CONFIGURACIÓN - los archivos explicados en palabras sencillas
 
 QUÉ HAY AQUÍ
   ROUTEPRO.RCF         la máquina: tamaño de la mesa, velocidades, calibración. Cada línea explica qué es justo después del valor.
@@ -8,11 +8,11 @@ QUÉ HAY AQUÍ
 CÓMO USARLOS
   1. Deja el programa, ROUTEPRO.RCF y ROUTEPRO.RTD en la misma carpeta y arráncalo desde ahí.
   2. Tal como vienen no hay nada conectado: el programa funciona en el SIMULADOR, así que puedes probarlo todo sin ningún riesgo.
-  3. Haz una copia de cada fichero antes de cambiarlo. El programa también guarda una copia .BAK cuando graba.
+  3. Haz una copia de cada archivo antes de cambiarlo. El programa también guarda una copia .BAK cuando graba.
 
 LO PRIMERO QUE HAY QUE AJUSTAR PARA TU MÁQUINA
   - Clipping X e Y: el tamaño real de tu mesa (CCD 495 x 325 mm, CCD/2 325 x 270 mm). Nunca se taladra más allá.
-  - Unidad: la unidad de tus ficheros de taladros (1 = mil, la habitual). Una unidad equivocada coloca mal los agujeros.
+  - Unidad: la unidad de tus archivos de taladros (1 = mil, la habitual). Una unidad equivocada coloca mal los agujeros.
   - Correcciones X, Y, Z: taladra dos agujeros muy separados, mídelos y multiplica la corrección por lo deseado / lo medido.
   - Velocidades: si los motores pierden pasos o se atascan, baja la velocidad máxima de XY y vuelve a probar.
 
@@ -21,14 +21,14 @@ CONECTAR UNA MÁQUINA REAL
   Empieza con el ejemplo 01_square.plt. Ten la mano cerca del paro; los finales de carrera los vigila la central, no este programa.
 
 MÁQUINAS CON CAMBIADOR AUTOMÁTICO DE HERRAMIENTA (ATC)
-  Su fichero de configuración tiene la línea "Tool change 1=Auto, 0=Man." y las posiciones del rack a continuación; esas líneas no están en este fichero básico.
+  Su archivo de configuración tiene la línea "Tool change 1=Auto, 0=Man." y las posiciones del rack a continuación; esas líneas no están en este archivo básico.
   El soporte de ATC es nuevo y solo se ha comparado con una grabación, no se ha probado en una máquina real.
 
 SI ALGO SALE MAL
-  Vuelve a poner tu copia. No cambies las líneas marcadas RESERVED. La carpeta examples tiene ficheros desde un cuadrado sencillo hasta cien mil puntos.
+  Vuelve a poner tu copia. No cambies las líneas marcadas RESERVED. La carpeta examples tiene archivos desde un cuadrado sencillo hasta cien mil puntos.
 
 PARA ROUTEPRO
-  Lee "taladrar" como "fresar". La unidad de los ficheros HP-GL es el paso del plotter, 0,025 mm (2). Las líneas de ROUTEPRO.RTD son: herramienta,
+  Lee "taladrar" como "fresar". La unidad de los archivos HP-GL es el paso del plotter, 0,025 mm (2). Las líneas de ROUTEPRO.RTD son: herramienta,
   profundidad, pasadas, avance por la trayectoria, avance de la penetración, velocidad del husillo. El ángulo de cuerda de ROUTEPRO.RCF dice con qué finura se cortan los círculos en tramos rectos.
   ROUTEPRO todavía no admite el cambiador automático (ATC).
   Tal como viene, cada herramienta corta solo 0,1 mm: escribe en ROUTEPRO.RTD la profundidad de cada pluma que uses (el aislamiento usa las plumas 1 y 2).
