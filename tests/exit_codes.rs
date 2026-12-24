@@ -77,3 +77,73 @@ fn a_project_that_cannot_be_read_is_a_failure_of_the_work() {
     let (code, _, err) = run(&["project", "info", "no_such_project_for_the_exit_codes.eh3d"]);
     assert_eq!(code, Some(1), "{err}");
 }
+
+#[cfg(feature = "console")]
+#[test]
+fn the_console_program_answers_help_with_0_and_a_wrong_use_with_2() {
+    let run = |args: &[&str]| {
+        let o = Command::new(env!("CARGO_BIN_EXE_routepro-console"))
+            .args(args)
+            .output()
+            .expect("the program runs");
+        (
+            o.status.code(),
+            String::from_utf8_lossy(&o.stdout).into_owned(),
+            String::from_utf8_lossy(&o.stderr).into_owned(),
+        )
+    };
+    for flag in ["--help", "-h"] {
+        let (code, out, err) = run(&[flag]);
+        assert_eq!(code, Some(0), "{flag}: {err}");
+        assert!(out.starts_with("usage: routepro-console "), "{out}");
+    }
+    for (args, word) in [
+        (vec!["--nothing-like-this"], "unknown option"),
+        (vec!["-x"], "unknown option"),
+        (vec!["--data"], "needs a value"),
+        (vec!["--lang", "xx"], "--lang"),
+        (vec!["A.PLT", "B.PLT"], "only one file"),
+    ] {
+        let (code, _, err) = run(&args);
+        assert_eq!(code, Some(2), "{args:?}: {err}");
+        assert!(
+            err.contains(word) && err.contains("usage:"),
+            "{args:?}: {err}"
+        );
+    }
+}
+
+#[cfg(feature = "gui")]
+#[test]
+fn the_gui_program_answers_help_with_0_and_a_wrong_use_with_2() {
+    let run = |args: &[&str]| {
+        let o = Command::new(env!("CARGO_BIN_EXE_routepro"))
+            .args(args)
+            .output()
+            .expect("the program runs");
+        (
+            o.status.code(),
+            String::from_utf8_lossy(&o.stdout).into_owned(),
+            String::from_utf8_lossy(&o.stderr).into_owned(),
+        )
+    };
+    for flag in ["--help", "-h"] {
+        let (code, out, err) = run(&[flag]);
+        assert_eq!(code, Some(0), "{flag}: {err}");
+        assert!(out.starts_with("usage: routepro "), "{out}");
+    }
+    for (args, word) in [
+        (vec!["--nothing-like-this"], "unknown option"),
+        (vec!["-x"], "unknown option"),
+        (vec!["--data"], "needs a value"),
+        (vec!["--lang", "xx"], "--lang"),
+        (vec!["A.PLT", "B.PLT"], "only one file"),
+    ] {
+        let (code, _, err) = run(&args);
+        assert_eq!(code, Some(2), "{args:?}: {err}");
+        assert!(
+            err.contains(word) && err.contains("usage:"),
+            "{args:?}: {err}"
+        );
+    }
+}

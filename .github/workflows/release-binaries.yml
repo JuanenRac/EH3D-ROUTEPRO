@@ -104,7 +104,7 @@ jobs:
         with:
           persist-credentials: false
           repository: JuanenRac/EH3D-DRILLPRO
-          ref: a80eb6040ce56749225e7cb0e03e76534f347305 # main
+          ref: 8ff295b7edcec4b8e478229366b102a4c4ff3fe0 # EH3D-DRILLPRO with the --help check
           path: EH3D-DRILLPRO
       - name: Check out the sibling EH3D-COMMON (a path dependency)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
