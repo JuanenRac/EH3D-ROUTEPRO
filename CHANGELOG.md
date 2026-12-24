@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ## [0.3.1] - Built against the current shared libraries
 
+**No macOS binaries in this release:** GitHub does not assign macOS machines at present. They come back when it does.
+
 - The workflows build against the current EH3D-COMMON and EH3D-CORE-LIBS.
 
 ### Fixed
