@@ -112,6 +112,10 @@ fn project(args: &[String], layer: Option<&str>, lang: Lang, data: &Path) -> Res
 }
 
 fn run(mut args: Vec<String>) -> Result<u8, Fail> {
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!("{USAGE}");
+        return Ok(0);
+    }
     let mut take = |name: &str| -> Result<Option<String>, String> {
         match args.iter().position(|a| a == name) {
             Some(i) => {
