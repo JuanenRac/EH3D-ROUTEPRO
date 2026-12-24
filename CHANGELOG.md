@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.3.1] - Built against the current shared libraries
+
 - The workflows build against the current EH3D-COMMON and EH3D-CORE-LIBS.
 
 ### Fixed
