@@ -92,7 +92,7 @@
           "name": "hpgl.rs",
           "desc": {
             "en": "the plot files the program cuts and the checks of a file before it is cut",
-            "es": "los ficheros de trazado que corta el programa y las comprobaciones de un fichero antes de cortarlo",
+            "es": "los archivos de trazado que corta el programa y las comprobaciones de un archivo antes de cortarlo",
             "de": "die Plotdateien, die das Programm schneidet, und die Prüfungen einer Datei vor dem Schnitt",
             "fr": "les fichiers de tracé que le programme coupe et les contrôles d'un fichier avant la coupe",
             "it": "i file di tracciato che il programma taglia e i controlli di un file prima del taglio",
@@ -122,7 +122,7 @@
             "de": "die Bibliothek: das HP-GL-Fräs-Frontend für die Bungard-CCD-Maschine",
             "fr": "la bibliothèque : le front end de défonçage HP-GL pour la machine Bungard CCD",
             "it": "la libreria: il front end di fresatura HP-GL per la macchina Bungard CCD",
-            "ja": "ライブラリ：Bungard CCD マシン用の HP-GL ルーティングフロントエンド",
+            "ja": "ライブラリ：Bungard CCD 機械用の HP-GL ルーティングフロントエンド",
             "zh": "库：用于 Bungard CCD 机器的 HP-GL 铣削前端",
             "pt": "a biblioteca: o front end de fresagem HP-GL para a máquina Bungard CCD"
           }
