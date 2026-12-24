@@ -14,9 +14,18 @@ use eh3d_drillpro::console;
 use eh3d_routepro::app::App;
 
 const SETTINGS: &str = "eh3d-routepro.lang";
+const USAGE: &str = "\
+usage: routepro-console [FILE.PLT] [options]
+\x20 --lang CODE          en, es, it, de, fr, pt, zh or ja
+\x20 --data DIR           the folder of the configuration and the tool table
+\x20 --connection FILE    another machine file
+\x20 --modern, --classic  the menu-driven interface, or the classic screens (the default)
+\x20 --dump               print the screen as text and leave
+\x20 -h, --help           this help";
 
 fn main() -> std::io::Result<()> {
     eh3d_drillpro::crash::install("routepro-console", env!("CARGO_PKG_VERSION"));
+    cli::guard(USAGE);
     let o = cli::parse(SETTINGS, "ROUTEPRO.RCF");
     if o.modern {
         let mut app = App::new(o.lang, &o.data);

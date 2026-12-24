@@ -18,12 +18,25 @@ use eh3d_drillpro::gui;
 use eh3d_routepro::app::App;
 
 const SETTINGS: &str = "eh3d-routepro.lang";
+const USAGE: &str = "\
+usage: routepro [FILE.PLT] [options]
+\x20 --lang CODE          en, es, it, de, fr, pt, zh or ja
+\x20 --data DIR           the folder of the configuration and the tool table
+\x20 --connection FILE    another machine file
+\x20 --modern, --classic  the menu-driven interface, or the classic screens (the default)
+\x20 --dump               print the screen as text and leave
+\x20 --machine ID         the machine of the server the jobs are for
+\x20 --machines           list the machines and the stations of the server and leave
+\x20 --keys, --shot, --point, --wait
+\x20                      play keys and save a picture of the window
+\x20 -h, --help           this help";
 /// The icon of ROUTEPRO, for the title bar and the task bar.
 const ICON_PNG: &[u8] = include_bytes!("../../images/brand/icon-256.png");
 
 fn main() -> eframe::Result {
     eh3d_drillpro::crash::install("routepro", env!("CARGO_PKG_VERSION"));
     attach_console();
+    cli::guard(USAGE);
     let o = cli::parse(SETTINGS, "ROUTEPRO.RCF");
     if o.machines {
         std::process::exit(cli::print_fleet(&o));
