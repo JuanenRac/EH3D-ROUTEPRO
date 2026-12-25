@@ -27,6 +27,7 @@ usage: routepro [FILE.PLT] [options]
 \x20 --dump               print the screen as text and leave
 \x20 --machine ID         the machine of the server the jobs are for
 \x20 --machines           list the machines and the stations of the server and leave
+\x20 --server-status      ask the server how it is and leave
 \x20 --keys, --shot, --point, --wait
 \x20                      play keys and save a picture of the window
 \x20 -h, --help           this help";
@@ -40,6 +41,9 @@ fn main() -> eframe::Result {
     let o = cli::parse(SETTINGS, "ROUTEPRO.RCF");
     if o.machines {
         std::process::exit(cli::print_fleet(&o));
+    }
+    if o.server_status {
+        std::process::exit(cli::print_server_status(&o));
     }
     let capture = o.shot.clone().map(|file| gui::Capture {
         keys: gui::parse_keys(&o.keys),
