@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because a whole routing job has never run on a machine; only the serial protocol it shares with the drilling program has moved a real Bungard machine, and that evidence belongs to that program.
 
-The register has 50 requirements: 41 implemented, 5 prototype, 4 planned and 0 validated. By progress: 41 done, 5 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 53 requirements: 42 implemented, 7 prototype, 4 planned and 0 validated. By progress: 42 done, 7 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -94,3 +94,6 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | RPRO-048 | A height map that would lift or lower Z by more than `level_max_lift_mm` of the machine file anywhere along the paths refuses the job, naming the point. | implemented | done | host-test | `route_job::a_height_map_that_asks_for_more_than_the_limit_refuses_the_job_naming_the_point` | - |
 | RPRO-049 | A point at the end of the numbers does not wrap round to the other side when a panel or the offset of the machine moves it: it stays at the end and falls outside the area. | implemented | done | host-test | `job_options::a_point_at_the_end_of_the_numbers_stays_there_when_the_panel_moves_it_and_is_left_out_of_the_area` | Calculated on a computer; no machine was moved. |
 | RPRO-050 | The height of a path is told point by point (the depth of the tool and the table), with no height where the map cannot say. | implemented | done | host-test | `route_job::the_height_of_a_path_follows_the_table_between_its_points_and_says_where_it_is_not_known` | Calculated on a computer; no machine was moved. |
+| RPRO-051 | A job on the server is sent, started, followed and counted by the paths the server has done. | prototype | partial | host-test | `server_job::a_job_is_sent_started_followed_and_counted_by_the_paths_the_server_has_done` | Against a stand-in server; no running server or machine. |
+| RPRO-052 | A job on the server stays followed and can be stopped while the server is busy or refuses, and a stop pressed while the job is made never starts it. | prototype | partial | host-test | `server_job::a_cancel_that_is_refused_stops_the_machine_and_is_asked_again` | Against a stand-in server; no running server or machine. |
+| RPRO-053 | A program that was not set to the server asks it nothing. | implemented | done | host-test | `server_job::a_program_that_was_not_set_to_the_server_asks_it_nothing` | - |

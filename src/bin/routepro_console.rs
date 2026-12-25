@@ -21,16 +21,30 @@ usage: routepro-console [FILE.PLT] [options]
 \x20 --connection FILE    another machine file
 \x20 --modern, --classic  the menu-driven interface, or the classic screens (the default)
 \x20 --dump               print the screen as text and leave
+\x20 --machine ID         the machine of the server the jobs are for
+\x20 --machines           list the machines and the stations of the server and leave
+\x20 --server-status      ask the server how it is and leave
 \x20 -h, --help           this help";
 
 fn main() -> std::io::Result<()> {
     eh3d_drillpro::crash::install("routepro-console", env!("CARGO_PKG_VERSION"));
     cli::guard(USAGE);
     let o = cli::parse(SETTINGS, "ROUTEPRO.RCF");
+    if o.machines {
+        std::process::exit(cli::print_fleet(&o));
+    }
+    if o.server_status {
+        std::process::exit(cli::print_server_status(&o));
+    }
     if o.modern {
         let mut app = App::new(o.lang, &o.data);
         match eh3d_drillpro::protocol::connection::load(o.connection.as_deref()) {
-            Ok(c) => app.set_connection(c),
+            Ok(mut c) => {
+                if let Some(m) = &o.machine {
+                    c.server_machine = m.clone();
+                }
+                app.set_connection(c)
+            }
             Err(e) => app.set_error(e),
         }
         if let Some(f) = &o.file {

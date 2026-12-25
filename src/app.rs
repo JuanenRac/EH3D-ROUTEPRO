@@ -914,8 +914,9 @@ impl App {
                     .map(|n| n.to_string_lossy().to_string())
                     .unwrap_or_default();
                 let request = server_route_request(&name, &self.tools, &paths, &self.job_options);
-                // the server reports its own progress in items; it does not tell the paths, so the marks are not used to place it
-                RealRun::start_on_server(self.connection.clone(), request, Vec::new(), n)
+                // the server tells how many paths are done (`holes_done`, the word it uses for every job): the end of each path places the job here, so
+                // that the paths counted as done are those the server cut, not a share of its items
+                RealRun::start_on_server(self.connection.clone(), request, marks.clone(), n)
             } else {
                 let record = self.plot.as_ref().and_then(|(file, _)| {
                     eh3d_drillpro::runlog::Record::new(

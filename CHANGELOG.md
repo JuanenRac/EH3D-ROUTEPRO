@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **`--server-status` in `routepro` and `routepro-console`:** asks the server how it is and leaves; `routepro-console` also takes `--machines` and `--machine ID`, as the window does. Before, these options were accepted and ignored there.
+- **Tests of a job followed on the server:** sent, started, followed, answered and stopped against a stand-in server, including a busy or refusing server, a stop pressed while the job is made and a server that does not take the chaining. The connection to the server stays off unless the machine file asks for it. Not tried against a running server or a machine.
+
+### Fixed
+
+- **The paths counted as done in a job on the server are those the server has cut (fix):** the count was a share of the items of the plan, which could differ from the paths really done.
+
 ## [0.3.2] - Security fix in the reading of .eh3d files
 
 **No macOS binaries in this release:** GitHub does not assign macOS machines at present. They come back when it does.
