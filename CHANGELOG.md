@@ -11,6 +11,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- The number of tests in the eight READMEs was behind the code; a test now counts them and fails when a document is left behind.
 - **The paths counted as done in a job on the server are those the server has cut (fix):** the count was a share of the items of the plan, which could differ from the paths really done.
 
 ## [0.3.2] - Security fix in the reading of .eh3d files
