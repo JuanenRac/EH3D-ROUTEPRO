@@ -55,14 +55,14 @@ jobs:
         with:
           persist-credentials: false
           repository: JuanenRac/EH3D-COMMON
-          ref: v0.5.3
+          ref: v0.5.5
           path: EH3D-COMMON
       - name: Check out the sibling EH3D-CORE-LIBS (a path dependency)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           repository: JuanenRac/EH3D-CORE-LIBS
-          ref: v0.2.3
+          ref: v0.2.4
           path: EH3D-CORE-LIBS
       - name: Rust toolchain
         shell: bash
@@ -99,7 +99,7 @@ jobs:
           # a clone or a fetch that fails on the network is tried again, three times
           git() { local n=1; until command git "$@"; do [ "$n" -ge 3 ] && return 1; sleep $((n * 5)); n=$((n + 1)); done; }
           git init -q "$RUNNER_TEMP/notices"
-          git -C "$RUNNER_TEMP/notices" fetch -q --depth 1 https://github.com/JuanenRac/EH3D-COMMON.git ea71ffba79e0b9f37b1d6c80e992df662332eb8a
+          git -C "$RUNNER_TEMP/notices" fetch -q --depth 1 https://github.com/JuanenRac/EH3D-COMMON.git 11c4d4936bf9e652ff3c991dfa779ce8729eed8f
           git -C "$RUNNER_TEMP/notices" checkout -q FETCH_HEAD
           python3 -I "$RUNNER_TEMP/notices/tools/third_party_notices.py" --output docs/THIRD_PARTY_NOTICES --check
       - name: Folders the tests left in the temporary folder
@@ -142,14 +142,14 @@ jobs:
         with:
           persist-credentials: false
           repository: JuanenRac/EH3D-COMMON
-          ref: v0.5.3
+          ref: v0.5.5
           path: EH3D-COMMON
       - name: Check out the sibling EH3D-CORE-LIBS (a path dependency)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           repository: JuanenRac/EH3D-CORE-LIBS
-          ref: v0.2.3
+          ref: v0.2.4
           path: EH3D-CORE-LIBS
       - name: Rust toolchain
         shell: bash
