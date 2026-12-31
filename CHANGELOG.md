@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **In the Panelization dialog the figure written is the Step, the distance from one copy to the next.** It replaces Spacing, which was taken away from the board size. Anyone who used to write 1 for Spacing must now write the board plus the gap; the dialog proposes the board plus 1 mm, and warns when a step is shorter than the board. The dialog comes from EH3D-DRILLPRO.
+
 ## [0.3.4] - Size the cut as the machine file says
 
 ### Before updating
