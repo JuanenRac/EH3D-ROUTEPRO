@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **DXF drawings and board outlines are listed** in the file browser, with the plots and projects.
+- **A tool row that is not numbers is said:** the tool keeps the values it had and the screen names it. The text is in the eight languages (not reviewed by a native speaker).
+- **A copy of a signed project that is not agreed to is removed:** answering No to the signature question after "save as" leaves no copy without its plan.
+
 ## [0.3.4] - Size the cut as the machine file says
 
 ### Before updating

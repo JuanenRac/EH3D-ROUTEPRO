@@ -137,6 +137,8 @@ pub struct App {
     pub quit: bool,
     /// What a person is being asked to agree to before the plan is written into the project; `None` while nothing is asked.
     asking: Option<Vec<String>>,
+    /// The copy made for "save as" and the project before it, while the question about its signature waits.
+    save_as_undo: Option<(PathBuf, ProjectJob)>,
     /// The window of a project that another program saved since it was read; `None` while there is nothing to say.
     changed: Option<Changed>,
 }
@@ -198,6 +200,7 @@ impl App {
             summary_ok: false,
             quit: false,
             asking: None,
+            save_as_undo: None,
             changed: None,
         };
         app.dir = config::work_dir(data_dir, app.config.as_ref());
@@ -407,6 +410,8 @@ impl App {
             self.project = Some(job);
             changed.say(why);
             self.changed = Some(changed);
+        } else if self.asking.is_some() {
+            self.save_as_undo = Some((copy, job));
         }
     }
 
@@ -439,8 +444,16 @@ impl App {
     }
 
     fn answer_asking(&mut self, write: bool) {
-        if self.asking.take().is_some() && write {
+        let undo = self.save_as_undo.take();
+        if self.asking.take().is_none() {
+            return;
+        }
+        if write {
             self.keep_plan();
+        } else if let Some((copy, job)) = undo {
+            // a copy without its plan is not left behind, and the project stays the one that was open
+            let _ = std::fs::remove_file(&copy);
+            self.project = Some(job);
         }
     }
 
@@ -524,6 +537,7 @@ impl App {
     /// Reads the plot, the drawing or the outline in `bytes`, named by `path`, and says whether it was taken.
     fn load_bytes(&mut self, path: &Path, bytes: &[u8]) -> bool {
         self.asking = None;
+        self.save_as_undo = None;
         self.changed = None;
         let text: String = bytes.iter().map(|&c| c as char).collect();
         let segments = self
@@ -809,8 +823,7 @@ impl App {
                     let name = e.file_name().to_string_lossy().into_owned();
                     let dir = e.path().is_dir();
                     let lower = name.to_ascii_lowercase();
-                    (dir || lower.ends_with(".plt") || lower.ends_with(".eh3d"))
-                        .then_some(Entry { name, dir })
+                    (dir || loadable(&lower)).then_some(Entry { name, dir })
                 })
                 .collect();
             items.sort_by(|a, b| {
@@ -2083,6 +2096,8 @@ impl eh3d_drillpro::classic::engine::ClassicEngine for App {
                 Ok(spindle_rpm),
             ) = parsed
             else {
+                // the tool keeps the values it had: the person is told which row was not taken
+                self.error = Some(format!("{}: T{n}", tr(self.lang, Text::ErrToolRow)));
                 continue;
             };
             let tool = Tool {
@@ -2505,6 +2520,13 @@ fn depth_lines(lang: Lang, tools: &[Tool], pens: &[u8], board_mm: f64) -> Vec<St
     lines
 }
 
+/// Whether the browser lists a file (its name in lower case): a plot, a project, a drawing or a board outline, as [`App::load_file`] takes them.
+fn loadable(lower: &str) -> bool {
+    lower.rsplit_once('.').is_some_and(|(_, e)| {
+        e == "plt" || e == "eh3d" || e == dxf::EXTENSION || gerber::OUTLINE_EXTENSIONS.contains(&e)
+    })
+}
+
 #[cfg(test)]
 mod depth_line_tests {
     use super::*;
@@ -2850,5 +2872,49 @@ mod running_job_tests {
 
         app.handle(Input::Esc);
         assert_eq!(job(&app), Some((first, true)), "Esc asks for the stop");
+    }
+}
+
+#[cfg(test)]
+mod window_tests {
+    use super::*;
+    use eh3d_drillpro::classic::engine::{ClassicEngine, ToolRow};
+
+    #[test]
+    fn a_drawing_and_an_outline_are_listed_with_the_plots() {
+        let dir = tempfile::tempdir().unwrap();
+        for name in ["a.plt", "b.DXF", "c.gko", "d.txt"] {
+            std::fs::write(dir.path().join(name), "x").unwrap();
+        }
+        let mut app = App::new(Lang::En, dir.path());
+        app.dir = dir.path().to_path_buf();
+        let names: Vec<String> = ClassicEngine::entries(&mut app)
+            .into_iter()
+            .map(|e| e.0.to_ascii_lowercase())
+            .collect();
+        for name in ["a.plt", "b.dxf", "c.gko"] {
+            assert!(names.iter().any(|n| n == name), "{name}: {names:?}");
+        }
+        assert!(!names.iter().any(|n| n == "d.txt"));
+    }
+
+    #[test]
+    fn a_tool_row_that_is_not_numbers_is_said() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut app = App::new(Lang::En, dir.path());
+        let cells = ["x", "02", "0800", "0300", "60000"]
+            .map(String::from)
+            .to_vec();
+        ClassicEngine::apply_tool_rows(
+            &mut app,
+            &[ToolRow {
+                name: Some(7),
+                cells,
+                first_vector: 0,
+                in_table: true,
+            }],
+        );
+        let said = app.error.clone().unwrap_or_default();
+        assert!(said.contains("T7"), "{said}");
     }
 }
