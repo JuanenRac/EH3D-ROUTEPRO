@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.3.4] - Size the cut as the machine file says
+
+### Before updating
+
+- If the scale in the machine file is not 1 or the unit is not 2, routed sizes change. Copy machine.cfg and your RCF files and cut a test square first. Not tried on a machine.
+
 ### Before updating
 
 - **Sizes change if the machine file has a scale other than 1 or a unit other than 2:** both are now applied to the cut.
