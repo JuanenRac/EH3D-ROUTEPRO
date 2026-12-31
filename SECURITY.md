@@ -2,7 +2,9 @@
 
 EH3D-ROUTEPRO reads files that other people may send: HP-GL `.PLT` plot files, the tool table and the machine configuration. The readers are written not to panic on malformed input; a command they do not understand is counted and ignored, not guessed.
 
-What this program does **not** do: it does not drive a real machine, it is not a safety system and it does not handle limit switches or an emergency stop. Do not connect a machine to it.
+**Start can move a real machine.** With `connection = rs232`, `usb` or `node` in the machine file the program drives the router itself (axes and spindle); with `server` it sends the job to the EH3D server, which drives it. Without a machine file, and with `connection = demo`, everything runs on the built-in simulator.
+
+What this program does **not** do: it is not a safety system and it is no substitute for the machine's own power switch and emergency stop. `Esc` and the fault line of the control unit stop a job by software, which needs the computer, the program and the link to be working. Keep a hand on the power switch, and try a job with the spindle off first.
 
 ## Reporting a problem
 
