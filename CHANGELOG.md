@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Tests of a stop during a cut on a serial port and of leaving a job that is running on a machine.
+
 ## [0.3.3] - RoutePro: new shared base and fixes
 
 ### Changed
