@@ -137,7 +137,10 @@ fn stand_in() -> (Arc<Server>, String) {
                 )
                 .unwrap();
                 let rcf: String = rcf.iter().map(|&b| b as char).collect();
-                serde_json::json!({ "id": "m", "rcf": rcf }).to_string()
+                // the server reads these files with the layout of the drilling one, whose line with the chord angle is the sorting
+                let dcf = rcf.replacen("\n05 ", "\n0  ", 1);
+                assert_ne!(dcf, rcf);
+                serde_json::json!({ "id": "m", "dcf": dcf, "rcf": rcf }).to_string()
             } else if status == 200 {
                 inner.body.lock().unwrap().clone()
             } else {

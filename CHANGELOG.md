@@ -8,6 +8,7 @@ All notable changes to this project are documented here.
 
 - **Sizes change if the machine file has a scale other than 1 or a unit other than 2:** both are now applied to the cut.
 - The fault line of the control unit is now read during a job (`job_fault_check`, on). Not tried on a machine: if a job that used to finish stops with a fault, set `job_fault_check = off` in the machine file and report it.
+- **A job sent to a server:** the server reads `ROUTEPRO.RCF` with the layout of the drilling file and leaves it aside when its HP-GL chord angle (the line that is the sorting there) is not 0 to 3, so such a job is now refused instead of being cut with another offset. Give the machine of the server a `DRILLPRO.DCF` with the same offset, base and board.
 - `routepro-plan` now ends with 1 when the plan leaves the course of the machine or paths are left out.
 - `run.bat` and `run.sh` keep their machine files in `run-data/` (copied from `config/` the first time) instead of using the files of the tests.
 
