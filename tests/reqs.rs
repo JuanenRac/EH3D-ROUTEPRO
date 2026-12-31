@@ -329,3 +329,12 @@ fn the_scope_says_what_the_program_never_decides() {
     assert!(text.contains("emergency stop"));
     assert!(text.contains("limits"));
 }
+
+#[test]
+fn the_security_policy_does_not_say_that_no_machine_is_driven() {
+    let policy =
+        std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("SECURITY.md"))
+            .unwrap();
+    assert!(!policy.contains("does not drive a real machine"));
+    assert!(policy.contains("can move a real machine"));
+}
