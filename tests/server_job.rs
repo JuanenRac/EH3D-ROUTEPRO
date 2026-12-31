@@ -24,6 +24,7 @@ const START: &str = "POST /api/v1/jobs/j1/start";
 const JOB: &str = "GET /api/v1/jobs/j1";
 const CANCEL: &str = "POST /api/v1/jobs/j1/cancel";
 const CONFIRM: &str = "POST /api/v1/jobs/j1/confirm";
+const MACHINE: &str = "GET /api/v1/machines/m";
 const STOP: &str = "POST /api/v1/machines/m/stop";
 const RUNNING: &str = r#"{"id":"j1","view":{},"state":"running"}"#;
 
@@ -37,6 +38,8 @@ struct Server {
     body: Mutex<String>,
     /// While set, the answer to the new job is held back.
     hold_new: AtomicBool,
+    /// What a request that is not accepted is answered with.
+    refusal: Mutex<String>,
     /// Every request: its method and path, and its body.
     seen: Mutex<Vec<(String, String)>>,
 }
@@ -99,6 +102,7 @@ fn stand_in() -> (Arc<Server>, String) {
         cancel: Mutex::new(200),
         body: Mutex::new(RUNNING.to_string()),
         hold_new: AtomicBool::new(false),
+        refusal: Mutex::new(r#"{"error":"not_now"}"#.to_string()),
         seen: Mutex::new(Vec::new()),
     });
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -126,10 +130,21 @@ fn stand_in() -> (Arc<Server>, String) {
             while line == NEW && inner.hold_new.load(Ordering::SeqCst) {
                 std::thread::sleep(Duration::from_millis(5));
             }
-            let body = if status == 200 {
+            let body = if line == MACHINE {
+                // the machine on the server is set as this computer is
+                let rcf = std::fs::read(
+                    Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/ROUTEPRO.RCF"),
+                )
+                .unwrap();
+                let rcf: String = rcf.iter().map(|&b| b as char).collect();
+                // the server reads these files with the layout of the drilling one, whose line with the chord angle is the sorting
+                let dcf = rcf.replacen("\n05 ", "\n0  ", 1);
+                assert_ne!(dcf, rcf);
+                serde_json::json!({ "id": "m", "dcf": dcf, "rcf": rcf }).to_string()
+            } else if status == 200 {
                 inner.body.lock().unwrap().clone()
             } else {
-                r#"{"error":"not_now"}"#.to_string()
+                inner.refusal.lock().unwrap().clone()
             };
             let _ = write!(
                 s,
@@ -323,6 +338,8 @@ fn a_confirmation_names_the_question_that_was_on_the_screen() {
 fn a_server_that_does_not_take_the_chaining_gets_the_job_without_it_and_the_screen_says_so() {
     let (server, address) = stand_in();
     *server.new.lock().unwrap() = vec![422, 200];
+    *server.refusal.lock().unwrap() =
+        r#"{"error":"unknown_field","detail":"unknown field rack"}"#.into();
     let mut app = loaded();
     app.set_connection(config(&address, Kind::Server));
     let options = eh3d_drillpro::job::JobOptions {
@@ -340,4 +357,36 @@ fn a_server_that_does_not_take_the_chaining_gets_the_job_without_it_and_the_scre
     let plain = text(&loaded());
     let shown = text(&app);
     assert_ne!(plain, shown);
+}
+
+#[test]
+fn a_job_is_not_sent_to_a_server_whose_machine_is_set_otherwise() {
+    let (server, address) = stand_in();
+    let mut app = loaded();
+    app.set_connection(config(&address, Kind::Server));
+    ClassicEngine::settings_mut(&mut app).unwrap().offset_mm = (7.5, 2.5);
+    ClassicEngine::start(&mut app);
+    until("refused", &mut app, |a| {
+        matches!(a.outcome(), Outcome::Failed(_))
+    });
+    assert_eq!(server.saw(NEW), 0);
+}
+
+#[test]
+fn a_refusal_that_is_not_about_an_unknown_field_is_not_sent_again() {
+    let (server, address) = stand_in();
+    *server.new.lock().unwrap() = vec![422, 200];
+    *server.refusal.lock().unwrap() = r#"{"error":"bad_rack"}"#.into();
+    let mut app = loaded();
+    app.set_connection(config(&address, Kind::Server));
+    let options = eh3d_drillpro::job::JobOptions {
+        rack_first: 2,
+        ..Default::default()
+    };
+    ClassicEngine::set_job_options(&mut app, options);
+    ClassicEngine::start(&mut app);
+    until("refused", &mut app, |a| {
+        matches!(a.outcome(), Outcome::Failed(_))
+    });
+    assert_eq!(server.saw(NEW), 1);
 }

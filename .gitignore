@@ -1,4 +1,5 @@
 /target
+/run-data/
 /local-data/
 /re/
 .env

@@ -11,8 +11,13 @@ if not exist "target\release\routepro.exe" (
     echo routepro.exe was not built.
     goto :end
 )
-set DATA_ARGS=--data "%~dp0testdata"
+rem The data folder of the runs is a copy of config\ made the first time: change it freely, it is not part of the repository.
+set DATA_ARGS=--data "%~dp0run-data"
 for %%A in (%*) do if /i "%%A"=="--data" set DATA_ARGS=
+if not defined DATA_ARGS goto :start
+if not exist "%~dp0run-data" mkdir "%~dp0run-data"
+for %%F in (ROUTEPRO.RCF ROUTEPRO.RTD) do if not exist "%~dp0run-data\%%F" copy "%~dp0config\%%F" "%~dp0run-data\%%F" >nul
+:start
 "target\release\routepro.exe" %DATA_ARGS% %*
 :end
 if not defined NOPAUSE pause

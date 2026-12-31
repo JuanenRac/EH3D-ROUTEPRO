@@ -114,6 +114,10 @@ pub struct App {
     warning: Option<String>,
     tools: Vec<Tool>,
     tools_found: bool,
+    /// The machine file in use is the one that comes inside the program: the folder has none.
+    config_builtin: bool,
+    /// The last file asked for could not be read and the one of before is still loaded: the next start only says so.
+    stale: bool,
     config: Option<Config>,
     settings: Option<config::MachineSettings>,
     /// The thickness of the board in mm: the one of the machine file at the start, then the one chosen in the window.
@@ -151,7 +155,9 @@ impl App {
         let tool_text = read("ROUTEPRO.RTD");
         // a folder with no machine file starts from the one that comes with the program (as the drilling program does), so the offset and the other settings are
         // the same in both programs and a job of drilling and routing lands on the same board
-        let config_text = read("ROUTEPRO.RCF").or_else(|| {
+        let own_config = read("ROUTEPRO.RCF");
+        let config_builtin = own_config.is_none();
+        let config_text = own_config.or_else(|| {
             Some(
                 include_bytes!("../config/ROUTEPRO.RCF")
                     .iter()
@@ -173,6 +179,8 @@ impl App {
             error: None,
             warning: None,
             tools_found: tool_text.is_some(),
+            config_builtin,
+            stale: false,
             tools: tool_text.as_deref().map(tools::parse).unwrap_or_default(),
             data_dir: data_dir.to_path_buf(),
             config_text,
@@ -270,6 +278,12 @@ impl App {
 
     /// Loads a plotter file, a drawing or a board outline, or the first outline layer of the job of an `.eh3d` project. What was loaded stays when the new one cannot be read.
     pub fn load_file(&mut self, path: &Path) {
+        self.error = None;
+        self.load_plain(path);
+        self.stale = self.error.is_some() && self.plot.is_some();
+    }
+
+    fn load_plain(&mut self, path: &Path) {
         if eh3d_project::manufacturing::is_project(path) {
             self.load_project(path);
             return;
@@ -597,10 +611,120 @@ impl App {
         false
     }
 
+    /// What the unit of the plot and the scale of the machine file make of a unit of the plot, along X and Y. A drawing (DXF) and an outline
+    /// (Gerber) say their own unit, so only the scale is theirs.
+    fn plot_factor(&self) -> (f64, f64) {
+        let Some(m) = self.settings.as_ref() else {
+            return (1.0, 1.0);
+        };
+        let own_unit = self.plot.as_ref().is_some_and(|(path, _)| {
+            path.extension()
+                .map(|e| e.to_string_lossy().to_ascii_lowercase())
+                .is_some_and(|e| {
+                    e == dxf::EXTENSION || gerber::OUTLINE_EXTENSIONS.contains(&e.as_str())
+                })
+        });
+        let unit = if own_unit { 1.0 } else { m.unit.mm() / UNIT_MM };
+        (unit * m.scale.0, unit * m.scale.1)
+    }
+
+    /// The paths of the plot in their true size (see [`App::plot_factor`]); refused when the scale is not a size.
+    fn sized_paths(&self, paths: &[hpgl::Polyline]) -> Result<Vec<hpgl::Polyline>, String> {
+        let (kx, ky) = self.plot_factor();
+        if !(kx.is_finite() && ky.is_finite() && kx > 0.0 && ky > 0.0) {
+            return Err(tr(self.lang, Text::ErrScale).to_string());
+        }
+        if (kx, ky) == (1.0, 1.0) {
+            return Ok(paths.to_vec());
+        }
+        Ok(paths
+            .iter()
+            .map(|p| hpgl::Polyline {
+                pen: p.pen,
+                points: p
+                    .points
+                    .iter()
+                    .map(|&(x, y)| {
+                        (
+                            (f64::from(x) * kx).round() as i32,
+                            (f64::from(y) * ky).round() as i32,
+                        )
+                    })
+                    .collect(),
+            })
+            .collect())
+    }
+
+    /// Refuses a panel whose copies are closer than the cutter is wide: the cut round one board would go into the next one.
+    fn check_panel(&self, paths: &[hpgl::Polyline]) -> Result<(), String> {
+        let Some(panel) = self.job_options.panel else {
+            return Ok(());
+        };
+        let cutter = paths
+            .iter()
+            .map(|p| (self.connection.tuning.cutter_of(p.pen), p.pen))
+            .fold((0.0_f64, 0_u8), |a, b| if b.0 > a.0 { b } else { a });
+        if cutter.0 <= 0.0 {
+            return Ok(());
+        }
+        let size = |pick: fn(&(i32, i32)) -> i32| {
+            let all = paths.iter().flat_map(|p| p.points.iter().map(pick));
+            let (lo, hi) = all.fold((i32::MAX, i32::MIN), |a, v| (a.0.min(v), a.1.max(v)));
+            f64::from(hi.saturating_sub(lo).max(0)) * UNIT_MM
+        };
+        let fits = |count: u32, pitch: f64, size: f64| {
+            count <= 1 || pitch.abs() - size >= cutter.0 - 2.0 * UNIT_MM
+        };
+        if fits(panel.columns, panel.pitch_mm.0, size(|p| p.0))
+            && fits(panel.rows, panel.pitch_mm.1, size(|p| p.1))
+        {
+            return Ok(());
+        }
+        Err(format!(
+            "{} (T{}, {} mm)",
+            tr(self.lang, Text::ErrCutterFits),
+            cutter.1,
+            cutter.0
+        ))
+    }
+
+    /// The pens of the paths that the table does not give, which are cut with the cautious values, and the lines of the table that could not
+    /// be read.
+    fn tool_warnings(&self, paths: &[hpgl::Polyline]) -> Option<String> {
+        let mut used: Vec<u8> = paths.iter().map(|p| p.pen).collect();
+        used.sort_unstable();
+        used.dedup();
+        let missing: Vec<u8> = used
+            .into_iter()
+            .filter(|u| !self.tools.iter().any(|t| t.number == *u))
+            .collect();
+        if missing.is_empty() {
+            return None;
+        }
+        let bad: Vec<(usize, String)> = self
+            .tools_text
+            .as_deref()
+            .map(|t| tools::parse_report(t).1)
+            .unwrap_or_default()
+            .iter()
+            .map(|b| (b.line, b.text.clone()))
+            .collect();
+        Some(eh3d_drillpro::job::tool_defaults_message(
+            tr(self.lang, Text::ToolDefaults),
+            &missing,
+            &bad,
+        ))
+    }
+
     /// The plan of the loaded plot, made on paper with no machine and no connection: the same paths, tools and rack that a start would plan, the exact steps followed against the
     /// course of the machine file (none when the folder has no machine file) and the sanity checks, said in the language of the screen. The lines are always the same for the same files, so
     /// a program or a test can compare them with a stored copy. An error says why no plan could be made.
     pub fn plan_report(&self) -> Result<Vec<String>, String> {
+        self.plan_report_checked().map(|(lines, _)| lines)
+    }
+
+    /// [`App::plan_report`], and whether the plan is the whole job: it stays inside the course of the machine and no path was left out.
+    pub fn plan_report_checked(&self) -> Result<(Vec<String>, bool), String> {
         let (path, plot) = self.plot.as_ref().ok_or_else(|| {
             self.error
                 .clone()
@@ -615,8 +739,12 @@ impl App {
                 .map(|m| m.clip_mm)
                 .filter(|c| c.0 > 0.0 && c.1 > 0.0);
         }
-        let cut = self.cutter_paths(&plot.paths)?;
-        let (paths, skipped) = crate::job::select_paths(&cut, &area_options, offset);
+        let sized = self.sized_paths(&plot.paths)?;
+        self.check_panel(&sized)?;
+        let cut = self.cutter_paths(&sized)?;
+        let (paths, skipped) = crate::job::select_paths_with(&cut, &area_options, offset, |pen| {
+            self.connection.tuning.cutter_of(pen)
+        });
         let mut pens: Vec<u8> = paths.iter().map(|p| p.pen).collect();
         pens.sort_unstable();
         pens.dedup();
@@ -660,8 +788,9 @@ impl App {
             format!("steps: {}", items.len()),
             format!("left out: {skipped}"),
         ];
+        out.extend(self.tool_warnings(&paths));
         out.extend(summary.lines(self.lang));
-        Ok(out)
+        Ok((out, skipped == 0 && summary.within_course()))
     }
 
     pub fn paths_loaded(&self) -> usize {
@@ -770,8 +899,21 @@ impl App {
             self.mode = Mode::FileDialog;
             return;
         }
-        // without the machine file there is no table to keep the work in: a machine of this computer is not moved
-        if self.settings.is_none()
+        if std::mem::take(&mut self.stale) {
+            let name = self
+                .plot
+                .as_ref()
+                .and_then(|(p, _)| p.file_name())
+                .map(|n| n.to_string_lossy().to_string())
+                .unwrap_or_default();
+            let still =
+                eh3d_drillpro::texts::tr(self.lang, eh3d_drillpro::texts::Text::StillLoaded);
+            self.error = Some(still.replace("{}", &name));
+            return;
+        }
+        // without the machine file there is no table to keep the work in: a machine of this computer is not moved. The one inside the program
+        // is not the file of this machine
+        if (self.settings.is_none() || self.config_builtin)
             && self.connection.is_real()
             && self.connection.kind != eh3d_drillpro::protocol::connection::Kind::Server
         {
@@ -789,30 +931,8 @@ impl App {
         }
         // the pens of the plot that the table does not give are cut with the cautious defaults (0.1 mm deep, 1000 mm/min, 60000 rpm); the person is told which, and the
         // line that could not be read, if that is why
-        if self.tools_found {
-            if let Some((_, plot)) = &self.plot {
-                let mut used: Vec<u8> = plot.paths.iter().map(|p| p.pen).collect();
-                used.sort_unstable();
-                used.dedup();
-                let missing: Vec<u8> = used
-                    .into_iter()
-                    .filter(|u| !self.tools.iter().any(|t| t.number == *u))
-                    .collect();
-                if !missing.is_empty() {
-                    let bad = self
-                        .tools_text
-                        .as_deref()
-                        .map(|t| tools::parse_report(t).1)
-                        .unwrap_or_default();
-                    let bad: Vec<(usize, String)> =
-                        bad.iter().map(|b| (b.line, b.text.clone())).collect();
-                    self.warning = Some(eh3d_drillpro::job::tool_defaults_message(
-                        tr(self.lang, Text::ToolDefaults),
-                        &missing,
-                        &bad,
-                    ));
-                }
-            }
+        if let Some((_, plot)) = &self.plot {
+            self.warning = self.tool_warnings(&plot.paths);
         }
         // the height map is not sent to the server, which plans the job on a flat table: the cut would not be as deep as the screen shows
         if self.connection.kind == ConnectionKind::Server && self.job_options.table.is_some() {
@@ -835,14 +955,29 @@ impl App {
                 .map(|m| m.clip_mm)
                 .filter(|c| c.0 > 0.0 && c.1 > 0.0);
         }
-        let all_paths = match self.cutter_paths(&all_paths) {
+        let all_paths = match self.sized_paths(&all_paths).and_then(|sized| {
+            self.check_panel(&sized)?;
+            self.cutter_paths(&sized)
+        }) {
             Ok(cut) => cut,
             Err(why) => {
                 self.error = Some(why);
                 return;
             }
         };
-        let (plan, skipped) = crate::job::select_paths(&all_paths, &area_options, offset);
+        let (plan, skipped) =
+            crate::job::select_paths_with(&all_paths, &area_options, offset, |pen| {
+                self.connection.tuning.cutter_of(pen)
+            });
+        // a board whose outside got no tab is loose once it is cut: it is said before the job starts
+        if crate::job::loose_outlines(&all_paths, &area_options, |pen| {
+            self.connection.tuning.cutter_of(pen)
+        }) {
+            self.warning = eh3d_drillpro::summary::join_warnings(
+                self.warning.take(),
+                Some(tr(self.lang, Text::NoTabs).to_string()),
+            );
+        }
         // the same plan goes to the machine and to the simulation: the demo shows what the machine would do
         let paths = plan.clone();
         // a machine with the tool changer: the pens wait in the rack and the head changes them itself
@@ -910,6 +1045,7 @@ impl App {
             }
             if tuning.confirm_start && !self.summary_ok {
                 let mut lines = summary.lines(self.lang);
+                lines.extend(self.warning.clone());
                 lines.extend(depth_lines(self.lang, &self.tools, &pens, self.board_mm));
                 self.summary = Some(lines);
                 self.mode = Mode::ConfirmStart;
@@ -927,7 +1063,18 @@ impl App {
                 let request = server_route_request(&name, &self.tools, &paths, &self.job_options);
                 // the server tells how many paths are done (`holes_done`, the word it uses for every job): the end of each path places the job here, so
                 // that the paths counted as done are those the server cut, not a share of its items
-                RealRun::start_on_server(self.connection.clone(), request, marks.clone(), n)
+                RealRun::start_on_server_checked(
+                    self.connection.clone(),
+                    request,
+                    marks.clone(),
+                    n,
+                    eh3d_drillpro::server_link::Setup {
+                        offset_mm: offset,
+                        base_mm: self.job_machine().base_mm,
+                        board_mm: Some(self.board_mm),
+                        routing: true,
+                    },
+                )
             } else {
                 let record = self.plot.as_ref().and_then(|(file, _)| {
                     eh3d_drillpro::runlog::Record::new(
@@ -1891,6 +2038,7 @@ impl eh3d_drillpro::classic::engine::ClassicEngine for App {
         config::write_with_backup(&path, &out)?;
         self.config = config::parse(&out);
         self.config_text = Some(out);
+        self.config_builtin = false;
         Ok(path)
     }
 
@@ -1904,8 +2052,13 @@ impl eh3d_drillpro::classic::engine::ClassicEngine for App {
         let cfg =
             config::parse(&text).ok_or("the configuration file is not in the expected layout")?;
         self.settings = cfg.route_settings();
+        // the thickness of the file that was loaded is the one the job is cut with, as the screen shows it
+        if let Some(m) = &self.settings {
+            self.board_mm = m.board_mm;
+        }
         self.config = Some(cfg);
         self.config_text = Some(text);
+        self.config_builtin = false;
         self.settings_changed();
         Ok(())
     }
@@ -2038,7 +2191,15 @@ impl eh3d_drillpro::classic::engine::ClassicEngine for App {
     }
 
     fn bounds(&self) -> Option<(f64, f64, f64, f64)> {
-        self.plot.as_ref().and_then(|(_, p)| p.bounds_mm())
+        let (kx, ky) = self.plot_factor();
+        self.plot
+            .as_ref()
+            .and_then(|(_, p)| p.bounds_mm())
+            .map(|b| (b.0 * kx, b.1 * ky, b.2 * kx, b.3 * ky))
+    }
+
+    fn planned(&self) -> usize {
+        self.run.as_ref().map_or(0, |r| r.plan.len())
     }
 
     fn warning(&self) -> Option<&str> {
@@ -2087,7 +2248,9 @@ impl eh3d_drillpro::classic::engine::ClassicEngine for App {
             .map(|i| {
                 let name = pens.get(i).copied();
                 let tool = name.and_then(|n| self.tools.iter().find(|t| t.number == n));
-                let (depth, iter, fxy, fz, rpm) = tool.map_or((0.0, 1, 50, 50, 30000), |t| {
+                // a pen the table does not give shows the values it will be cut with
+                let shown = tool.cloned().or_else(|| name.map(crate::job::default_tool));
+                let (depth, iter, fxy, fz, rpm) = shown.map_or((0.0, 1, 50, 50, 30000), |t| {
                     (
                         t.depth_mm,
                         t.iterations,

@@ -389,7 +389,76 @@ pub fn select_paths(
     opts: &eh3d_drillpro::job::JobOptions,
     offset_mm: (f64, f64),
 ) -> (Vec<Polyline>, usize) {
-    use crate::hpgl::UNIT_MM;
+    select_paths_with(paths, opts, offset_mm, |_| 0.0)
+}
+
+/// Whether an outside that should be held by tabs gets none, so the board comes loose when it is cut.
+pub fn loose_outlines(
+    paths: &[Polyline],
+    opts: &eh3d_drillpro::job::JobOptions,
+    cutter_of: impl Fn(u8) -> f64,
+) -> bool {
+    let Some(tabs) = opts.panel.and_then(|p| p.tabs) else {
+        return false;
+    };
+    let outer = outer_of(&paths.iter().collect::<Vec<_>>());
+    paths
+        .iter()
+        .zip(outer)
+        .any(|(p, outer)| outer && with_tabs(p.clone(), &tabs, cutter_of(p.pen)) == [p.clone()])
+}
+
+/// Which paths are not inside another one.
+fn outer_of(paths: &[&Polyline]) -> Vec<bool> {
+    let mm: Vec<Vec<(f64, f64)>> = paths
+        .iter()
+        .map(|p| {
+            p.points
+                .iter()
+                .map(|&(x, y)| (f64::from(x) * UNIT_MM, f64::from(y) * UNIT_MM))
+                .collect()
+        })
+        .collect();
+    let refs: Vec<&[(f64, f64)]> = mm.iter().map(|v| v.as_slice()).collect();
+    eh3d_drillpro::job::outer_paths(&refs)
+}
+
+/// For each path, the size of the box it has when it is closed and another path lies inside that box (`None` for the rest): those are cut
+/// after what they hold, or the piece that holds it comes loose first.
+fn enclosing(paths: &[&Polyline]) -> Vec<Option<i64>> {
+    let boxes: Vec<(i32, i32, i32, i32)> = paths
+        .iter()
+        .map(|p| {
+            p.points
+                .iter()
+                .fold((i32::MAX, i32::MAX, i32::MIN, i32::MIN), |b, &(x, y)| {
+                    (b.0.min(x), b.1.min(y), b.2.max(x), b.3.max(y))
+                })
+        })
+        .collect();
+    paths
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            let b = boxes[i];
+            let closed = p.points.len() >= 4 && p.points.first() == p.points.last();
+            let holds = closed
+                && boxes.iter().enumerate().any(|(j, o)| {
+                    j != i && *o != b && o.0 >= b.0 && o.1 >= b.1 && o.2 <= b.2 && o.3 <= b.3
+                });
+            holds.then(|| i64::from(b.2 - b.0) * i64::from(b.3 - b.1))
+        })
+        .collect()
+}
+
+/// [`select_paths`] on a machine whose cutter diameter is known: each tab is made that much wider, so the bridge that is left is as wide as
+/// asked.
+pub fn select_paths_with(
+    paths: &[Polyline],
+    opts: &eh3d_drillpro::job::JobOptions,
+    offset_mm: (f64, f64),
+    cutter_of: impl Fn(u8) -> f64,
+) -> (Vec<Polyline>, usize) {
     let (first, last) = eh3d_drillpro::job::vector_range(opts);
     let kept: Vec<&Polyline> = paths
         .iter()
@@ -398,33 +467,38 @@ pub fn select_paths(
         .filter(|(_, p)| !opts.skip_tools.contains(&p.pen))
         .map(|(_, p)| p)
         .collect();
+    let holds = enclosing(&kept);
     let mut pens: Vec<u8> = Vec::new();
     for p in &kept {
         if !pens.contains(&p.pen) {
             pens.push(p.pen);
         }
     }
+    // a pen that cuts round what others cut goes after them
+    pens.sort_by_key(|&pen| {
+        kept.iter()
+            .zip(&holds)
+            .any(|(p, h)| p.pen == pen && h.is_some())
+    });
     let copies = eh3d_drillpro::job::panel_offsets(opts);
     // the tabs go on the outside of a board only, not on the pockets and slots inside it
-    let outer: Vec<bool> = {
-        let mm: Vec<Vec<(f64, f64)>> = kept
-            .iter()
-            .map(|p| {
-                p.points
-                    .iter()
-                    .map(|&(x, y)| (f64::from(x) * UNIT_MM, f64::from(y) * UNIT_MM))
-                    .collect()
-            })
-            .collect();
-        let refs: Vec<&[(f64, f64)]> = mm.iter().map(|v| v.as_slice()).collect();
-        eh3d_drillpro::job::outer_paths(&refs)
-    };
+    let outer = outer_of(&kept);
     let mut out = Vec::new();
     let mut skipped = 0;
     for pen in pens {
-        for &(dx, dy) in &copies {
+        // with each pen, first what holds nothing, over every copy, and then what holds it, the smallest first
+        let mine: Vec<usize> = (0..kept.len()).filter(|&i| kept[i].pen == pen).collect();
+        let (mut around, inside_first): (Vec<usize>, Vec<usize>) =
+            mine.into_iter().partition(|&i| holds[i].is_some());
+        around.sort_by_key(|&i| holds[i]);
+        for (&(dx, dy), group) in copies
+            .iter()
+            .map(|c| (c, &inside_first))
+            .chain(copies.iter().map(|c| (c, &around)))
+        {
             let (ux, uy) = ((dx / UNIT_MM).round() as i32, (dy / UNIT_MM).round() as i32);
-            for (index, p) in kept.iter().enumerate().filter(|(_, p)| p.pen == pen) {
+            for &index in group {
+                let p = kept[index];
                 let moved = Polyline {
                     pen: p.pen,
                     points: p
@@ -443,7 +517,10 @@ pub fn select_paths(
                 );
                 if inside {
                     match opts.panel.and_then(|p| p.tabs) {
-                        Some(tabs) if outer[index] => out.extend(with_tabs(moved, &tabs)),
+                        Some(tabs) if outer[index] => {
+                            let cutter = cutter_of(moved.pen);
+                            out.extend(with_tabs(moved, &tabs, cutter));
+                        }
                         _ => out.push(moved),
                     }
                 } else {
@@ -458,15 +535,19 @@ pub fn select_paths(
 
 /// A path with the tabs of the panel cut into it: a closed path (the outside of a board) becomes the pieces between the tabs, so the router lifts at each tab
 /// and the board stays joined to the panel there; any other path is left whole.
-fn with_tabs(path: Polyline, tabs: &eh3d_drillpro::job::Tabs) -> Vec<Polyline> {
-    use crate::hpgl::UNIT_MM;
+fn with_tabs(path: Polyline, tabs: &eh3d_drillpro::job::Tabs, cutter_mm: f64) -> Vec<Polyline> {
+    // the cutter eats its radius at each end of the gap
+    let tabs = eh3d_drillpro::job::Tabs {
+        width_mm: tabs.width_mm + cutter_mm.max(0.0),
+        ..*tabs
+    };
     let mm: Vec<(f64, f64)> = path
         .points
         .iter()
         .map(|&(x, y)| (f64::from(x) * UNIT_MM, f64::from(y) * UNIT_MM))
         .collect();
-    let pieces = eh3d_drillpro::job::cut_tabs(&mm, tabs);
-    if pieces.len() < 2 {
+    let pieces = eh3d_drillpro::job::cut_tabs(&mm, &tabs);
+    if pieces.len() < 2 && pieces.first().is_none_or(|p| *p == mm) {
         return vec![path];
     }
     pieces
