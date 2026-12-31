@@ -749,7 +749,18 @@ impl App {
         }
     }
 
+    /// A job that moves a machine has not ended yet: the screen stays with it, where Esc stops it, and no other job is started.
+    fn machine_job_running(&self) -> bool {
+        self.run
+            .as_ref()
+            .and_then(|r| r.real.as_ref())
+            .is_some_and(|r| !r.finished())
+    }
+
     fn start(&mut self) {
+        if self.machine_job_running() {
+            return;
+        }
         self.warning = None;
         if self.paths_loaded() > 0 {
             self.error = None; // a refusal of an earlier start is not the answer to this one
@@ -1086,7 +1097,7 @@ impl App {
         if self.asking.is_some() {
             return self.click_asking(col, row);
         }
-        if row != 0 {
+        if row != 0 || self.machine_job_running() {
             return;
         }
         let hit = self
@@ -1139,6 +1150,9 @@ impl App {
             return;
         }
         if let Input::Alt(c) = input {
+            if self.machine_job_running() {
+                return;
+            }
             let c = self.lang.hot_key(c);
             let hit = self
                 .menu_items()
