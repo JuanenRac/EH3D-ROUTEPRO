@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Tests of a stop during a cut on a serial port and of leaving a job that is running on a machine.
+
+### Changed
+
+- **Built against a newer EH3D-DRILLPRO:** the workflows pin the commit of its main branch that obeys a stop during a plunge and a spindle start.
+
+### Fixed
+
+- **A stop on a serial port is obeyed in the middle of a cut:** the cancel was only looked at between pieces of 1500 steps, several seconds of routing. On a serial port every move and the waits of the spindle now look at it every tenth of a second or less. On a USB adapter or a node the piece of a move already handed over still runs, which can be several seconds of cut; the documents now say so. Checked on the simulator, not on a machine.
+- **With the menu screens (`--modern`) a job on a machine could be left without a stop in sight:** `Alt` and the menu bar changed screen while the machine routed, and Start could open a second job. While a job on a machine has not ended the menu is not available, `Esc` stops it from its screen, and no other job is started.
+
 ## [0.3.3] - RoutePro: new shared base and fixes
 
 ### Changed

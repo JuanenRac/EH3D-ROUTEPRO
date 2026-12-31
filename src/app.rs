@@ -749,7 +749,18 @@ impl App {
         }
     }
 
+    /// A job that moves a machine has not ended yet: the screen stays with it, where Esc stops it, and no other job is started.
+    fn machine_job_running(&self) -> bool {
+        self.run
+            .as_ref()
+            .and_then(|r| r.real.as_ref())
+            .is_some_and(|r| !r.finished())
+    }
+
     fn start(&mut self) {
+        if self.machine_job_running() {
+            return;
+        }
         self.warning = None;
         if self.paths_loaded() > 0 {
             self.error = None; // a refusal of an earlier start is not the answer to this one
@@ -1086,7 +1097,7 @@ impl App {
         if self.asking.is_some() {
             return self.click_asking(col, row);
         }
-        if row != 0 {
+        if row != 0 || self.machine_job_running() {
             return;
         }
         let hit = self
@@ -1139,6 +1150,9 @@ impl App {
             return;
         }
         if let Input::Alt(c) = input {
+            if self.machine_job_running() {
+                return;
+            }
             let c = self.lang.hot_key(c);
             let hit = self
                 .menu_items()
@@ -2626,5 +2640,52 @@ mod demo_tests {
         }
         let (f, left) = app.run.as_ref().unwrap().time_progress();
         assert_eq!((f, left), (1.0, 0.0));
+    }
+}
+
+#[cfg(test)]
+mod running_job_tests {
+    use super::*;
+
+    /// A job for a node that accepts the link and never says a word: it stays unfinished for as long as these keys take.
+    #[test]
+    fn a_job_on_a_machine_cannot_be_left_or_started_again_and_esc_stops_it() {
+        let node = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata");
+        let mut app = App::new(Lang::En, &data);
+        app.load_file(&data.join("FDEMO1.PLT"));
+        let mut connection = ConnectionConfig {
+            kind: ConnectionKind::Node,
+            node_address: node.local_addr().unwrap().to_string(),
+            ..ConnectionConfig::default()
+        };
+        connection.tuning.confirm_start = false;
+        connection.tuning.job_log = false;
+        app.set_connection(connection);
+        app.start();
+        assert_eq!(app.mode, Mode::Running, "{:?}", app.error);
+        let job = |app: &App| {
+            let run = app.run.as_ref().expect("the job is still there");
+            run.real
+                .as_ref()
+                .map(|r| (std::ptr::from_ref(r), r.stop_asked()))
+        };
+        let (first, _) = job(&app).expect("a job on a machine");
+
+        // the menu, by its letters and by the mouse
+        for (entry, _) in app.menu_items() {
+            let letter = app.hotkey(entry);
+            app.handle(Input::Alt(letter));
+            assert_eq!(app.mode, Mode::Running, "Alt+{letter}");
+        }
+        for (x, _, _) in app.menu_layout() {
+            app.click(x, 0);
+            assert_eq!(app.mode, Mode::Running, "a click at column {x}");
+        }
+        app.start();
+        assert_eq!(job(&app), Some((first, false)), "no second job");
+
+        app.handle(Input::Esc);
+        assert_eq!(job(&app), Some((first, true)), "Esc asks for the stop");
     }
 }
