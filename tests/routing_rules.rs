@@ -12,7 +12,7 @@ use eh3d_drillpro::app::Input;
 use eh3d_drillpro::classic::engine::ClassicEngine;
 use eh3d_drillpro::classic::ClassicApp;
 use eh3d_drillpro::i18n::Lang;
-use eh3d_drillpro::job::{JobOptions, Panel};
+use eh3d_drillpro::job::{JobOptions, Panel, TabPlacement, Tabs};
 use eh3d_drillpro::protocol::connection::{ConnectionConfig, Kind};
 use eh3d_drillpro::screen::Screen;
 use eh3d_drillpro::textapp::TextApp;
@@ -114,6 +114,37 @@ fn copies_closer_than_the_cutter_are_refused() {
         ClassicEngine::set_job_options(&mut app, options);
         assert_eq!(app.plan_report().is_err(), refused, "pitch {pitch}");
     }
+}
+
+#[test]
+fn the_bridge_left_by_a_tab_is_as_wide_as_asked() {
+    let square = eh3d_routepro::hpgl::parse(SQUARE).paths;
+    let options = JobOptions {
+        panel: Some(Panel {
+            columns: 1,
+            rows: 1,
+            pitch_mm: (0.0, 0.0),
+            tabs: Some(Tabs {
+                per_side: 1,
+                width_mm: 3.0,
+                placement: TabPlacement::Even,
+            }),
+        }),
+        ..JobOptions::default()
+    };
+    let (paths, _) = eh3d_routepro::job::select_paths_with(&square, &options, (0.0, 0.0), |_| 2.0);
+    let cut: f64 = paths
+        .iter()
+        .flat_map(|p| p.points.windows(2))
+        .map(|w| f64::from(w[1].0 - w[0].0).hypot(f64::from(w[1].1 - w[0].1)) * 0.025)
+        .sum();
+    // four gaps of the bridge and the cutter
+    assert!((160.0 - cut - 4.0 * 5.0).abs() < 0.2, "{cut}");
+    assert!(!eh3d_routepro::job::loose_outlines(
+        &square,
+        &options,
+        |_| 2.0
+    ));
 }
 
 #[test]

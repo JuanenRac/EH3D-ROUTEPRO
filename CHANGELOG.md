@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Before updating
+
+- **Sizes change if the machine file has a scale other than 1 or a unit other than 2:** both are now applied to the cut.
+- The fault line of the control unit is now read during a job (`job_fault_check`, on). Not tried on a machine: if a job that used to finish stops with a fault, set `job_fault_check = off` in the machine file and report it.
+- `routepro-plan` now ends with 1 when the plan leaves the course of the machine or paths are left out.
+- `run.bat` and `run.sh` keep their machine files in `run-data/` (copied from `config/` the first time) instead of using the files of the tests.
+
 ### Added
 
 - Tests of a stop during a cut on a serial port and of leaving a job that is running on a machine.
@@ -14,6 +21,15 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **The X and Y scale and the HP-GL unit of the machine file are applied to the paths,** before the cutter is compensated, and the size shown is the size cut. A scale that is not above zero is refused.
+- **Panels:** copies closer than the cutter is wide are refused; each tab is made wider by the diameter of the cutter, so the bridge is as wide as asked, and an outline that gets no tab is said.
+- **What holds other paths is cut after them,** so a board does not come loose before its holes and pockets are cut.
+- **A job sent to a server is refused when the offset, the base or the board thickness there are not the ones set here;** a refusal that is not about an unknown field is not sent again.
+- **The classic screens say how a job ended,** a fault of the control unit stops it, and a held Enter or space answers once.
+- A file that cannot be read is said so while the one before stays loaded, and the first Start after it asks to look again.
+- A pen missing in the tool table shows the values it will be cut with, and the warning is given also without a table and in the plan.
+- A real machine is not driven with the built-in machine configuration. Loading a configuration takes its board thickness.
+- `SECURITY.md` said the program does not drive a real machine; it does.
 - **A stop on a serial port is obeyed in the middle of a cut:** the cancel was only looked at between pieces of 1500 steps, several seconds of routing. On a serial port every move and the waits of the spindle now look at it every tenth of a second or less. On a USB adapter or a node the piece of a move already handed over still runs, which can be several seconds of cut; the documents now say so. Checked on the simulator, not on a machine.
 - **With the menu screens (`--modern`) a job on a machine could be left without a stop in sight:** `Alt` and the menu bar changed screen while the machine routed, and Start could open a second job. While a job on a machine has not ended the menu is not available, `Esc` stops it from its screen, and no other job is started.
 

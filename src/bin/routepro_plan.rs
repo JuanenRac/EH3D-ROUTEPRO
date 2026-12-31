@@ -85,10 +85,12 @@ fn project(args: &[String], layer: Option<&str>, lang: Lang, data: &Path) -> Res
             };
             // every plan is made before one is kept, so a refusal leaves the project as it was
             let mut made = Vec::new();
+            let mut all_whole = true;
             for layer in chosen {
                 let mut app = App::new(lang, data);
                 app.load_layer(file, &layer)?;
-                let lines = app.plan_report()?;
+                let (lines, whole) = app.plan_report_checked()?;
+                all_whole &= whole;
                 for line in &lines {
                     println!("{line}");
                 }
@@ -105,7 +107,7 @@ fn project(args: &[String], layer: Option<&str>, lang: Lang, data: &Path) -> Res
                     file.display()
                 );
             }
-            Ok(0)
+            Ok(if all_whole { 0 } else { 1 })
         }
         _ => Err(Fail::Usage(USAGE.into())),
     }
@@ -149,10 +151,11 @@ fn run(mut args: Vec<String>) -> Result<u8, Fail> {
     }
     let mut app = App::new(lang, &data);
     app.load_file(Path::new(&args[0]));
-    for line in app.plan_report()? {
+    let (lines, whole) = app.plan_report_checked()?;
+    for line in lines {
         println!("{line}");
     }
-    Ok(0)
+    Ok(if whole { 0 } else { 1 })
 }
 
 fn main() -> ExitCode {
