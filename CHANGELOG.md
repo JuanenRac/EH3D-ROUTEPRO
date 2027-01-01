@@ -13,6 +13,8 @@ All notable changes to this project are documented here.
 - **DXF drawings and board outlines are listed** in the file browser, with the plots and projects.
 - **A tool row that is not numbers is said:** the tool keeps the values it had and the screen names it. The text is in the eight languages (not reviewed by a native speaker).
 - **A copy of a signed project that is not agreed to is removed:** answering No to the signature question after "save as" leaves no copy without its plan.
+- **A height map that rises as much as the travel height refuses the job:** the tool travels between paths at a fixed height, so it would drag over that place.
+- **Open paths are said when a cutter is set:** a path that is not closed is cut with the middle of the tool on the line; the screen gives how many, in the eight languages (not reviewed by a native speaker).
 
 ## [0.3.4] - Size the cut as the machine file says
 

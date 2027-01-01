@@ -66,6 +66,34 @@ pub fn check_levelling(
     table: Option<&eh3d_levelling::HeightMap>,
     max_lift_mm: f64,
 ) -> Result<(), LiftTooBig> {
+    walk_lifts(paths, m, table, |lift| {
+        max_lift_mm.is_finite() && lift.abs() <= max_lift_mm
+    })
+}
+
+/// Refuses a height map that raises the board under the paths as much as the tool is lifted to travel between them (the travel height does not follow the map, so the
+/// tool would drag over that point), and gives the first such point.
+pub fn check_travel_clearance(
+    paths: &[Polyline],
+    m: &JobMachine,
+    table: Option<&eh3d_levelling::HeightMap>,
+) -> Result<(), LiftTooBig> {
+    let travel = travel_mm(m);
+    walk_lifts(paths, m, table, |lift| lift <= 0.0 || lift < travel)
+}
+
+/// The free stroke above the surface of the board at which the head moves between paths, in mm.
+pub fn travel_mm(m: &JobMachine) -> f64 {
+    (m.max_depth_mm + 0.5 - m.base_mm - m.board_mm - m.distance_tool_board_mm).max(0.0)
+}
+
+/// Gives the first point of the paths whose correction is not a number or is refused by `fits`.
+fn walk_lifts(
+    paths: &[Polyline],
+    m: &JobMachine,
+    table: Option<&eh3d_levelling::HeightMap>,
+    fits: impl Fn(f64) -> bool,
+) -> Result<(), LiftTooBig> {
     let Some(table) = table else {
         return Ok(());
     };
@@ -91,7 +119,7 @@ pub fn check_levelling(
     };
     let at = |(x, y): (f64, f64)| {
         let lift = table.height_at(x, y).map_or(f64::NAN, |h| h - reference);
-        if lift.is_finite() && max_lift_mm.is_finite() && lift.abs() <= max_lift_mm {
+        if lift.is_finite() && fits(lift) {
             Ok(())
         } else {
             Err(LiftTooBig {
@@ -291,9 +319,7 @@ pub fn plan_route_job_atc_marked(
     }
     let mut used = 0usize;
     // Z of the plan is the travel height: the free stroke above the surface of the board.
-    let travel_mm =
-        (m.max_depth_mm + 0.5 - m.base_mm - m.board_mm - m.distance_tool_board_mm).max(0.0);
-    let travel_steps = g.z_steps(travel_mm);
+    let travel_steps = g.z_steps(travel_mm(m));
     let shift = (
         (m.offset_mm.0 / UNIT_MM).round() as i32,
         (m.offset_mm.1 / UNIT_MM).round() as i32,

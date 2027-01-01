@@ -32,6 +32,14 @@ pub struct DoesNotFit {
     pub diameter_mm: f64,
 }
 
+/// How many of `paths` are to be compensated (their pen has a cutter) but are not closed, so they are cut with the middle of the tool on the line.
+pub fn uncompensated(paths: &[Polyline], diameter_of: impl Fn(u8) -> f64) -> usize {
+    paths
+        .iter()
+        .filter(|p| p.points.len() > 1 && diameter_of(p.pen) > 0.0 && ring_of(&p.points).is_none())
+        .count()
+}
+
 /// `paths` with every closed one moved by half the diameter `diameter_of` gives its pen (0 leaves it as drawn).
 pub fn offset_paths(
     paths: &[Polyline],
@@ -389,6 +397,18 @@ mod tests {
         assert!(moved[0].points.len() > 10);
         assert_eq!(moved[1].points.len(), 5);
         assert_eq!(moved[0].points.first(), moved[0].points.last());
+    }
+
+    #[test]
+    fn a_square_one_unit_short_of_closed_is_counted_as_not_compensated() {
+        let closed = square(1, 0.0, 0.0, 10.0);
+        let mut open = closed.clone();
+        if let Some(last) = open.points.last_mut() {
+            last.0 += 1;
+        }
+        let paths = [closed, open];
+        assert_eq!(uncompensated(&paths, |_| 1.0), 1);
+        assert_eq!(uncompensated(&paths, |_| 0.0), 0);
     }
 
     #[test]
