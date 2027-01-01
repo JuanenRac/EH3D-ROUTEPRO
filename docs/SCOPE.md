@@ -1,6 +1,6 @@
 # EH3D-ROUTEPRO: scope
 
-Status: **simulator**. EH3D-ROUTEPRO is a program with a text-mode interface that reads HP-GL plot files, plans multi-pass milling paths and runs them against a simulator or, when the machine file says so, on a Bungard CCD machine. It is tried on a computer and on the simulator; the serial protocol it shares with EH3D-DRILLPRO has moved a real machine, but a whole routing job has not. This page says what it is for, what it will not do and where it sits among the other programs of the suite.
+Status: **simulator**. EH3D-ROUTEPRO is a program with a text-mode interface that reads HP-GL plot files, plans multi-pass milling paths and runs them against a simulator or, when the machine file says so, on a Bungard CCD machine. It is tried on a computer and on the simulator; the serial protocol it shares with EH3D-DRILLPRO has moved a real machine and a whole routing job has been run on a Bungard CCD machine; the spindle, the vacuum, the tool change and the steps per millimetre are not declared as tested. This page says what it is for, what it will not do and where it sits among the other programs of the suite.
 
 ## Purpose
 
