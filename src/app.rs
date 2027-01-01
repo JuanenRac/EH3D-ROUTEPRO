@@ -276,7 +276,19 @@ impl App {
                 p.y_mm,
                 p.lift_mm
             )
-        })
+        })?;
+        let machine = self.job_machine();
+        crate::job::check_travel_clearance(paths, &machine, self.job_options.table.as_ref())
+            .map_err(|p| {
+                format!(
+                    "{} (X {:.1} Y {:.1} mm: {:.2} / {:.2} mm)",
+                    tr(self.lang, Text::ErrLevelTravel),
+                    p.x_mm,
+                    p.y_mm,
+                    p.lift_mm,
+                    crate::job::travel_mm(&machine)
+                )
+            })
     }
 
     /// Loads a plotter file, a drawing or a board outline, or the first outline layer of the job of an `.eh3d` project. What was loaded stays when the new one cannot be read.
@@ -989,6 +1001,15 @@ impl App {
             self.warning = eh3d_drillpro::summary::join_warnings(
                 self.warning.take(),
                 Some(tr(self.lang, Text::NoTabs).to_string()),
+            );
+        }
+        // a path that is not closed (a gap of one unit is enough) has no side: the cutter runs on the line and takes half its width from the part
+        let open =
+            crate::offset::uncompensated(&all_paths, |pen| self.connection.tuning.cutter_of(pen));
+        if open > 0 {
+            self.warning = eh3d_drillpro::summary::join_warnings(
+                self.warning.take(),
+                Some(format!("{}: {open}", tr(self.lang, Text::OpenNotOffset))),
             );
         }
         // the same plan goes to the machine and to the simulation: the demo shows what the machine would do
@@ -2727,11 +2748,11 @@ mod demo_tests {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata");
         let mut app = App::new(Lang::En, &data);
         app.load_file(&data.join("FDEMO1.PLT"));
-        // the table climbs 0.4 mm for each mm of X, far past what the machine file allows by default
+        // the table climbs 0.02 mm for each mm of X, past what the machine file allows by default
         let grid = Grid::new((-500.0, -500.0, 500.0, 500.0), 2, 2);
         let mut map = HeightMap::flat(grid, 0.0);
-        map.set(1, 400.0).unwrap();
-        map.set(3, 400.0).unwrap();
+        map.set(1, 20.0).unwrap();
+        map.set(3, 20.0).unwrap();
         app.job_options.table = Some(map);
         app.start();
         let said = app.error.clone().expect("refused");
@@ -2749,6 +2770,25 @@ mod demo_tests {
         app.start();
         assert!(app.error.is_none(), "{:?}", app.error);
         assert!(app.run.is_some());
+    }
+
+    #[test]
+    fn a_table_that_rises_as_much_as_the_travel_height_refuses_the_start() {
+        use eh3d_levelling::{Grid, HeightMap};
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata");
+        let mut app = App::new(Lang::En, &data);
+        app.load_file(&data.join("FDEMO1.PLT"));
+        let grid = Grid::new((-500.0, -500.0, 500.0, 500.0), 2, 2);
+        let mut map = HeightMap::flat(grid, 0.0);
+        map.set(1, 400.0).unwrap();
+        map.set(3, 400.0).unwrap();
+        app.job_options.table = Some(map);
+        // the machine file allows any correction: what stops the job is the height the tool travels at
+        app.connection.tuning.level_max_lift_mm = 1000.0;
+        app.start();
+        let said = app.error.clone().expect("refused");
+        assert!(said.contains(tr(Lang::En, Text::ErrLevelTravel)), "{said}");
+        assert!(app.run.is_none());
     }
 
     #[test]
