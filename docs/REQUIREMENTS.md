@@ -50,9 +50,9 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 
 | ID | Requirement | State | Progress | Evidence | Test | Limits |
 |---|---|---|---|---|---|---|
-| RPRO-022 | The job runs on the machine and the head comes back to the origin. | prototype | partial | simulator | `route_job::the_job_runs_on_the_machine_and_the_head_comes_back_to_the_origin` | Run on the simulator only; no whole job has run on a real machine. |
+| RPRO-022 | The job runs on the machine and the head comes back to the origin. | prototype | partial | simulator | `route_job::the_job_runs_on_the_machine_and_the_head_comes_back_to_the_origin` | The test runs on the simulator; a whole job has been run on a real machine, and the return to the origin there is not declared. |
 | RPRO-023 | A tool with settings the planner cannot use refuses the job naming its pen. | implemented | done | simulator | `route_job::a_tool_with_settings_the_planner_cannot_use_refuses_the_job_naming_its_pen` | - |
-| RPRO-024 | By hand, the router stops the spindle before asking for the next cutter and starts it after. | prototype | partial | simulator | `route_job::by_hand_the_router_stops_the_spindle_before_asking_for_the_next_cutter_and_starts_it_after` | The spindle output has never been switched on a real machine. |
+| RPRO-024 | By hand, the router stops the spindle before asking for the next cutter and starts it after. | prototype | partial | simulator | `route_job::by_hand_the_router_stops_the_spindle_before_asking_for_the_next_cutter_and_starts_it_after` | The spindle output is not declared as tested on a real machine. |
 | RPRO-025 | With the changer the operator is never asked for a tool. | implemented | done | simulator | `route_job::on_a_machine_with_the_changer_the_operator_is_never_asked_for_a_tool` | - |
 | RPRO-026 | The head never cuts outside the work area whatever the places of the tools. | implemented | done | simulator | `route_positions::the_head_never_cuts_outside_the_work_area_whatever_the_places_of_the_tools` | - |
 | RPRO-027 | A routing job that follows a drilling job takes the chuck from the place of the last drill. | implemented | done | simulator | `route_positions::a_routing_job_that_follows_a_drilling_job_takes_the_chuck_from_the_place_of_the_last_drill` | - |
@@ -77,7 +77,7 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 
 | ID | Requirement | State | Progress | Evidence | Test | Limits |
 |---|---|---|---|---|---|---|
-| RPRO-039 | A whole routing job runs on a real Bungard machine and the board is cut. | planned | blocked | none | `planned:real_job::a_whole_routing_job_runs_on_a_real_machine` | Needs a machine, a board, a cutter and a person ready to stop it. |
+| RPRO-039 | A whole routing job runs on a real Bungard machine and the board is cut. | planned | blocked | none | `planned:real_job::a_whole_routing_job_runs_on_a_real_machine` | A whole routing job has been run on a Bungard CCD machine; it is not recorded as bench evidence, and the cut board is not declared. |
 | RPRO-040 | The spindle and the vacuum are switched on a real machine by the job. | planned | blocked | none | `planned:real_outputs::the_spindle_and_the_vacuum_are_switched_on_a_real_machine` | Needs a machine. |
 | RPRO-041 | The steps per millimetre are measured on a real machine and match the machine file. | planned | blocked | none | `planned:real_steps::the_steps_per_millimetre_match_a_measured_machine` | Needs a machine and a measure. |
 | RPRO-042 | The job goes through a running server to a machine. | planned | blocked | none | `planned:real_server::a_job_goes_through_a_running_server_to_a_machine` | Needs the server and a machine. |

@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **The documents now say that a whole routing job has been run on a Bungard CCD machine.** The spindle, the vacuum, the tool change, the steps per millimetre and anything else are not declared as tested.
+
 ## [0.3.5] - Step of panelization and jobs that say what they cannot do (not tried on a machine)
 
 **Work:** panelization asks for the step from one copy to the next; DXF drawings and outlines are listed in the file browser.
