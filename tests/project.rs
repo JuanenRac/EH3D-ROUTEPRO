@@ -444,3 +444,27 @@ fn the_classic_screen_says_a_project_was_saved_by_another_in_the_eight_languages
         assert_eq!(std::fs::read(&path).unwrap(), bytes);
     }
 }
+
+#[test]
+fn a_copy_of_a_signed_project_that_is_not_agreed_to_is_not_left_behind() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = project(dir.path());
+    let mut app = App::new(Lang::En, &data());
+    app.load_file(&path);
+    saved_by_another(&path, "{\"made\":5}");
+    let signer = eh3d_project::Ed25519Signer::from_seed(&[7; 32]);
+    Project::open(&path, &OpenOptions::default())
+        .unwrap()
+        .sign_project(&signer, &SaveOptions::default())
+        .unwrap();
+    app.save_project();
+    assert!(app.changed().is_some());
+    // the third button: a copy under the name that is suggested
+    app.handle(Input::Down);
+    app.handle(Input::Down);
+    app.handle(Input::Enter);
+    assert!(app.is_asking(), "{}", text(&app));
+    app.handle(Input::Char('n'));
+    assert!(!dir.path().join("board-2.eh3d").exists());
+    assert!(!app.is_asking());
+}
