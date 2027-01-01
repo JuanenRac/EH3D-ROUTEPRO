@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.3.5] - Step of panelization and jobs that say what they cannot do (not tried on a machine)
+
+**Work:** panelization asks for the step from one copy to the next; DXF drawings and outlines are listed in the file browser.
+
+**Refused or told:** a bad tool row, a height map as high as the travel height, open paths with a cutter set and a signed copy that was not agreed to.
+
+This version was not tried on a machine.
+
 ### Changed
 
 - **In the Panelization dialog the figure written is the Step, the distance from one copy to the next.** It replaces Spacing, which was taken away from the board size. Anyone who used to write 1 for Spacing must now write the board plus the gap; the dialog proposes the board plus 1 mm, and warns when a step is shorter than the board. The dialog comes from EH3D-DRILLPRO.
