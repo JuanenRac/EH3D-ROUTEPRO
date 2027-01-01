@@ -156,5 +156,11 @@ fn panelization_dialog_matches_the_original() {
     let mut a = app();
     a.load_file(&testdata().join("FRAME.PLT"));
     press(&mut a, "p");
-    compare(&a, "route_panelz.txt", &[], &[]);
+    // the Step, a distance from copy to copy, stands where the original asks for Spacing, and the counts follow it
+    compare(
+        &a,
+        "route_panelz.txt",
+        &[(41..=46, 14..=15)],
+        &[(29..=49, 9..=10)],
+    );
 }

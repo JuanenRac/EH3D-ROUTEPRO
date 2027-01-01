@@ -83,7 +83,9 @@ fn panelization_counts_the_copies_that_fit() {
     press(&mut a, "p");
     let t = text(&a);
     assert!(t.contains("Panelization"));
-    assert!(t.contains("0029") && t.contains("0013"), "{t}");
+    // the board of FRAME.PLT is 20 by 30 mm: the step proposed adds one millimetre, the count is the area over the step
+    assert!(t.contains("021.00") && t.contains("031.00"), "{t}");
+    assert!(t.contains("0026") && t.contains("0013"), "{t}");
 }
 
 #[test]

@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **In the Panelization dialog the figure written is the Step, the distance from one copy to the next.** It replaces Spacing, which was taken away from the board size. Anyone who used to write 1 for Spacing must now write the board plus the gap; the dialog proposes the board plus 1 mm, and warns when a step is shorter than the board. The dialog comes from EH3D-DRILLPRO.
+
+### Fixed
+
 - **DXF drawings and board outlines are listed** in the file browser, with the plots and projects.
 - **A tool row that is not numbers is said:** the tool keeps the values it had and the screen names it. The text is in the eight languages (not reviewed by a native speaker).
 - **A copy of a signed project that is not agreed to is removed:** answering No to the signature question after "save as" leaves no copy without its plan.
